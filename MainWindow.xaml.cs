@@ -1,4 +1,5 @@
-﻿using System;
+﻿using QuestPDF.Fluent;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -10,6 +11,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
+using Xceed.Words.NET;
 using YoutubeDLSharp;
 using YoutubeDLSharp.Metadata;
 using YoutubeDLSharp.Options;
@@ -435,6 +437,36 @@ namespace YoutubeVideoGrabber
                 ThumbQualityCombo.ItemsSource = thumbnails;
                 ThumbQualityCombo.SelectedIndex = 0; // Лучшее разрешение по умолчанию
             }
+
+            // --- НАСТРОЙКА ТРАНСКРИПЦИИ ---
+
+            // 1. Форматы файлов
+            TranFormatCombo.ItemsSource = new List<string> { "TXT", "MD", "DOCX", "PDF" };
+            TranFormatCombo.SelectedIndex = 0; // TXT по умолчанию
+
+            // 2. Языки субтитров (ищем в ручных и автоматических субтитрах)
+            var availableLangs = new List<AudioTrackOption>();
+            if (_currentVideoData.Subtitles != null)
+            {
+                foreach (var sub in _currentVideoData.Subtitles)
+                    availableLangs.Add(new AudioTrackOption { LanguageCode = sub.Key, DisplayName = sub.Key.ToUpper() });
+            }
+            if (_currentVideoData.AutomaticCaptions != null)
+            {
+                foreach (var sub in _currentVideoData.AutomaticCaptions)
+                {
+                    if (!availableLangs.Any(x => x.LanguageCode == sub.Key)) // Чтобы не дублировать
+                        availableLangs.Add(new AudioTrackOption { LanguageCode = sub.Key, DisplayName = $"{sub.Key.ToUpper()} (Авто)" });
+                }
+            }
+
+            TranLanguageCombo.ItemsSource = availableLangs;
+            if (availableLangs.Any())
+            {
+                // Ищем оригинальный язык (обычно это первый в списке или совпадает с языком видео)
+                var origLang = availableLangs.FirstOrDefault(x => x.LanguageCode == "en" || x.LanguageCode == "ru") ?? availableLangs.First();
+                TranLanguageCombo.SelectedItem = origLang;
+            }
         }
 
         private void VideoFormatCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -766,73 +798,159 @@ namespace YoutubeVideoGrabber
                 return;
             }
 
-            if (_currentVideoData == null) return;
+            if (!(TranLanguageCombo.SelectedItem is AudioTrackOption selectedLang)) return;
 
-            string lang = "en";
-            if (TranLanguageCombo.SelectedItem is AudioTrackOption selectedLang)
-                lang = selectedLang.LanguageCode;
+            string selectedFormat = TranFormatCombo.SelectedItem as string ?? "TXT";
+            string langCode = selectedLang.LanguageCode;
+
+            string safeTitle = SanitizeFileName(_currentVideoData?.Title ?? "transcript");
+            string defaultFileName = $"{safeTitle}_{langCode}.{selectedFormat.ToLower()}";
 
             var saveFileDialog = new Microsoft.Win32.SaveFileDialog
             {
-                FileName = SanitizeFileName(_currentVideoData.Title) + ".txt",
-                DefaultExt = ".txt",
-                Filter = "Text|*.txt|All Files|*.*"
+                FileName = defaultFileName,
+                DefaultExt = $".{selectedFormat.ToLower()}",
+                Filter = $"{selectedFormat} File|*.{selectedFormat.ToLower()}|All Files|*.*"
             };
 
             if (saveFileDialog.ShowDialog() != true) return;
 
-            // Сначала скачиваем как SRT (временно)
-            string tempSrtPath = saveFileDialog.FileName + ".srt";
+            string tempDir = Path.Combine(Path.GetTempPath(), "YourCrab_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempDir);
 
-            var opts = new OptionSet
+            // СОХРАНЯЕМ ВИД КНОПКИ ДЛЯ ВОЗВРАТА
+            var btn = (Button)sender;
+            object originalContent = btn.Content;
+            Geometry? originalData = (btn.Content as System.Windows.Shapes.Path)?.Data;
+
+            try
             {
-                SkipDownload = true,
-                WriteAutoSubs = true,
-                ConvertSubs = "srt",
-                Output = tempSrtPath
-            };
+                _isDownloading = true;
+                _cts = new CancellationTokenSource();
 
-            opts.AddCustomOption("--sub-langs", lang);
+                // 1. МЕНЯЕМ ИКОНКУ НА ОТМЕНУ
+                if (btn.Content is System.Windows.Shapes.Path pathIcon)
+                    pathIcon.Data = Geometry.Parse("M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM23 13C24.6569 13 26 14.3431 26 16C26 17.6569 24.6569 19 23 19H9C7.34315 19 6 17.6569 6 16C6 14.3431 7.34315 13 9 13H23Z"); // Вставьте ваш SVG отмены
 
-            // Вызываем наш метод (он скачает SRT)
-            await ExecuteDownloadAsync("", tempSrtPath, TranProgressBar, TranProgressText, (Button)sender,
-                extractAudio: false, customOptions: opts);
+                UpdateCircularProgress(TranProgressBar, TranProgressText, 0);
 
-            // После скачивания конвертируем SRT в TXT
-            if (File.Exists(tempSrtPath))
+                var opts = new OptionSet
+                {
+                    SkipDownload = true,
+                    WriteSubs = true,
+                    WriteAutoSubs = true,
+                    Output = Path.Combine(tempDir, "%(id)s.%(ext)s")
+                };
+                opts.AddCustomOption("--sub-langs", langCode);
+
+                // 2. ПЕРЕДАЕМ ТОКЕН ОТМЕНЫ
+                var res = await _ytdl.RunVideoDownload(_currentVideoData!.WebpageUrl,
+                    overrideOptions: opts, ct: _cts.Token);
+
+                var subtitleFile = Directory.GetFiles(tempDir)
+                    .FirstOrDefault(f => f.EndsWith(".srt") || f.EndsWith(".vtt"));
+
+                if (subtitleFile != null)
+                {
+                    string content = await File.ReadAllTextAsync(subtitleFile);
+                    string cleanText = ConvertSubtitleToTxt(content);
+                    string finalText = $"Язык транскрипции: {selectedLang.DisplayName} ({langCode})\n\n" + cleanText;
+
+                    await SaveTranscriptAsync(finalText, saveFileDialog.FileName, selectedFormat);
+
+                    // 3. УСПЕШНОЕ ЗАВЕРШЕНИЕ
+                    UpdateCircularProgress(TranProgressBar, TranProgressText, 100);
+                    if (TranProgressBar.Template.FindName("ProgressPath", TranProgressBar) is System.Windows.Shapes.Path pPath)
+                        pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#06BA63"));
+                }
+                else
+                {
+                    string errLog = string.Join("\n", res.ErrorOutput ?? Array.Empty<string>());
+                    MessageBox.Show($"Файл субтитров не создан.\nЛог: {errLog}", "Ошибка");
+                    TranProgressText.Text = "Ошибка";
+                }
+            }
+            catch (OperationCanceledException)
             {
-                try
-                {
-                    string srtContent = File.ReadAllText(tempSrtPath);
-                    string txtContent = ConvertSrtToTxt(srtContent);
-                    File.WriteAllText(saveFileDialog.FileName, txtContent);
-                    File.Delete(tempSrtPath); // Удаляем временный файл
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Не удалось конвертировать в TXT: {ex.Message}");
-                }
+                // 4. ОБРАБОТКА ОТМЕНЫ
+                UpdateCircularProgress(TranProgressBar, TranProgressText, 0);
+                if (TranProgressBar.Template.FindName("ProgressPath", TranProgressBar) is System.Windows.Shapes.Path pPath)
+                    pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#34E5FF"));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Исключение: {ex.Message}");
+                TranProgressText.Text = "Сбой";
+                if (TranProgressBar.Template.FindName("ProgressPath", TranProgressBar) is System.Windows.Shapes.Path pPath)
+                    pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#DB504A"));
+            }
+            finally
+            {
+                // 5. ВОЗВРАЩАЕМ ВСЁ В ИСХОДНОЕ СОСТОЯНИЕ
+                _isDownloading = false;
+                _cts?.Dispose();
+                _cts = null;
+                try { Directory.Delete(tempDir, true); } catch { }
+
+                if (btn.Content is System.Windows.Shapes.Path pathIconReset)
+                    pathIconReset.Data = originalData;
             }
         }
 
-        // Вспомогательный метод для очистки SRT от таймкодов
-        private string ConvertSrtToTxt(string srt)
+        // Универсальный метод очистки субтитров от времени
+        private string ConvertSubtitleToTxt(string content)
         {
-            var lines = srt.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
+            var lines = content.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
             var result = new System.Text.StringBuilder();
 
             foreach (var line in lines)
             {
-                // Пропускаем пустые строки, номера и таймкоды (содержат "-->")
-                if (string.IsNullOrWhiteSpace(line) ||
-                    line.Trim().All(char.IsDigit) ||
-                    line.Contains("-->"))
+                string trimmed = line.Trim();
+                // Пропускаем пустые строки, номера строк (только цифры) и таймкоды (содержат "-->")
+                if (string.IsNullOrWhiteSpace(trimmed) ||
+                    trimmed.All(char.IsDigit) ||
+                    trimmed.Contains("-->") ||
+                    trimmed.StartsWith("WEBVTT")) // Для формата .vtt
                 {
                     continue;
                 }
-                result.AppendLine(line.Trim());
+                result.AppendLine(trimmed);
             }
             return result.ToString();
+        }
+
+        // Сохранение в выбранный формат
+        private async Task SaveTranscriptAsync(string text, string path, string format)
+        {
+            if (format == "TXT" || format == "MD")
+            {
+                await File.WriteAllTextAsync(path, text);
+            }
+            else if (format == "DOCX")
+            {
+                using (var document = DocX.Create(path))
+                {
+                    document.InsertParagraph(text);
+                    document.Save();
+                }
+            }
+            else if (format == "PDF")
+            {
+                QuestPDF.Settings.UseSystemFonts = true;
+
+                QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+
+                Document.Create(container =>
+                {
+                    container.Page(page =>
+                    {
+                        page.Margin(50);
+                        page.Content().Text(text)
+                            .FontFamily("Segoe UI")
+                            .FontSize(12);
+                    });
+                }).GeneratePdf(path);
+            }
         }
 
         private async Task ExecuteDownloadAsync(string formatString, string outputPath,

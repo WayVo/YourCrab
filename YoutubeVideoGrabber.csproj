@@ -25,6 +25,8 @@
     <Content Include="tools\deno.exe" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="DocX" Version="5.2.0" />
+    <PackageReference Include="QuestPDF" Version="2026.9.1" />
     <PackageReference Include="YoutubeDLSharp" Version="1.2.0" />
   </ItemGroup>
 </Project>
