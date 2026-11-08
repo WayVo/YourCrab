@@ -467,6 +467,36 @@ namespace YoutubeVideoGrabber
                 var origLang = availableLangs.FirstOrDefault(x => x.LanguageCode == "en" || x.LanguageCode == "ru") ?? availableLangs.First();
                 TranLanguageCombo.SelectedItem = origLang;
             }
+
+            // --- НАСТРОЙКА СУБТИТРОВ ---
+
+            // 1. Форматы субтитров
+            SubFormatCombo.ItemsSource = new List<string> { "SRT", "VTT", "ASS", "LRC" };
+            SubFormatCombo.SelectedIndex = 0; // SRT по умолчанию
+
+            // 2. Языки субтитров (используем ту же логику сбора, что и для транскрипции)
+            var subtitleLangs = new List<AudioTrackOption>();
+            if (_currentVideoData.Subtitles != null)
+            {
+                foreach (var sub in _currentVideoData.Subtitles)
+                    subtitleLangs.Add(new AudioTrackOption { LanguageCode = sub.Key, DisplayName = sub.Key.ToUpper() });
+            }
+            if (_currentVideoData.AutomaticCaptions != null)
+            {
+                foreach (var sub in _currentVideoData.AutomaticCaptions)
+                {
+                    if (!subtitleLangs.Any(x => x.LanguageCode == sub.Key))
+                        subtitleLangs.Add(new AudioTrackOption { LanguageCode = sub.Key, DisplayName = $"{sub.Key.ToUpper()} (Авто)" });
+                }
+            }
+
+            SubLanguageCombo.ItemsSource = subtitleLangs;
+            if (subtitleLangs.Any())
+            {
+                // Ищем оригинальный язык или ставим первый доступный
+                var origSubLang = subtitleLangs.FirstOrDefault(x => x.LanguageCode == "en" || x.LanguageCode == "ru") ?? subtitleLangs.First();
+                SubLanguageCombo.SelectedItem = origSubLang;
+            }
         }
 
         private void VideoFormatCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -759,35 +789,108 @@ namespace YoutubeVideoGrabber
                 return;
             }
 
-            if (_currentVideoData == null) return;
+            if (!(SubLanguageCombo.SelectedItem is AudioTrackOption selectedLang)) return;
 
-            // Получаем выбранный язык (например, "en", "ru")
-            string lang = "en"; // По умолчанию
-            if (SubLanguageCombo.SelectedItem is AudioTrackOption selectedLang)
-                lang = selectedLang.LanguageCode;
+            string selectedFormat = SubFormatCombo.SelectedItem as string ?? "SRT";
+            string langCode = selectedLang.LanguageCode;
+            string ext = selectedFormat.ToLower();
+
+            string safeTitle = SanitizeFileName(_currentVideoData?.Title ?? "subtitles");
+            string defaultFileName = $"{safeTitle}_{langCode}.{ext}";
 
             var saveFileDialog = new Microsoft.Win32.SaveFileDialog
             {
-                FileName = SanitizeFileName(_currentVideoData.Title) + "." + lang + ".srt",
-                DefaultExt = ".srt",
-                Filter = "Subtitle|*.srt|All Files|*.*"
+                FileName = defaultFileName,
+                DefaultExt = $".{ext}",
+                Filter = $"{selectedFormat} Subtitle|*.{ext}|All Files|*.*"
             };
 
             if (saveFileDialog.ShowDialog() != true) return;
 
-            var opts = new OptionSet
+            string tempDir = Path.Combine(Path.GetTempPath(), "YourCrab_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempDir);
+
+            var btn = (Button)sender;
+            Geometry? originalData = (btn.Content as System.Windows.Shapes.Path)?.Data;
+
+            try
             {
-                SkipDownload = true,                // Не качать видео
-                WriteSubs = true,                   // Писать субтитры (ручные)
-                WriteAutoSubs = true,               // Писать авто-субтитры (если ручных нет)
-                ConvertSubs = "srt",                // Конвертировать в SRT
-                Output = saveFileDialog.FileName
-            };
+                _isDownloading = true;
+                _cts = new CancellationTokenSource();
 
-            opts.AddCustomOption("--sub-langs", lang);
+                // 1. Меняем иконку на отмену
+                if (btn.Content is System.Windows.Shapes.Path pathIcon)
+                    pathIcon.Data = Geometry.Parse("M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM23 13C24.6569 13 26 14.3431 26 16C26 17.6569 24.6569 19 23 19H9C7.34315 19 6 17.6569 6 16C6 14.3431 7.34315 13 9 13H23Z");
 
-            await ExecuteDownloadAsync("", saveFileDialog.FileName, SubProgressBar, SubProgressText, (Button)sender,
-                extractAudio: false, customOptions: opts);
+                UpdateCircularProgress(SubProgressBar, SubProgressText, 0);
+
+                // 2. Настраиваем yt-dlp на скачивание и конвертацию
+                var opts = new OptionSet
+                {
+                    SkipDownload = true,
+                    WriteSubs = true,
+                    WriteAutoSubs = true,
+                    ConvertSubs = ext, // FFmpeg сконвертирует в нужный формат
+                    Output = Path.Combine(tempDir, "%(id)s.%(ext)s")
+                };
+                opts.AddCustomOption("--sub-langs", langCode);
+
+                // 3. Скачиваем
+                var res = await _ytdl.RunVideoDownload(_currentVideoData!.WebpageUrl,
+                    overrideOptions: opts, ct: _cts.Token);
+
+                // Ищем скачанный файл (yt-dlp сохранит его с нужным расширением)
+                var subtitleFile = Directory.GetFiles(tempDir, $"*.{ext}").FirstOrDefault();
+
+                if (subtitleFile != null)
+                {
+                    string content = await File.ReadAllTextAsync(subtitleFile);
+
+                    // 4. Добавляем информацию о языке в начало файла
+                    // Для SRT и VTT это может быть просто комментарий, плееры его проигнорируют
+                    string header = $"[Language: {selectedLang.DisplayName} ({langCode})]\n\n";
+                    string finalContent = header + content;
+
+                    // Сохраняем финальный файл
+                    await File.WriteAllTextAsync(saveFileDialog.FileName, finalContent, System.Text.Encoding.UTF8);
+
+                    // 5. Успешное завершение
+                    UpdateCircularProgress(SubProgressBar, SubProgressText, 100);
+                    if (SubProgressBar.Template.FindName("ProgressPath", SubProgressBar) is System.Windows.Shapes.Path pPath)
+                        pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#06BA63"));
+                }
+                else
+                {
+                    string errLog = string.Join("\n", res.ErrorOutput ?? Array.Empty<string>());
+                    MessageBox.Show($"Файл субтитров не создан.\nЛог: {errLog}", "Ошибка");
+                    SubProgressText.Text = "Ошибка";
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // Обработка отмены
+                UpdateCircularProgress(SubProgressBar, SubProgressText, 0);
+                if (SubProgressBar.Template.FindName("ProgressPath", SubProgressBar) is System.Windows.Shapes.Path pPath)
+                    pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#34E5FF"));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Исключение: {ex.Message}");
+                SubProgressText.Text = "Сбой";
+                if (SubProgressBar.Template.FindName("ProgressPath", SubProgressBar) is System.Windows.Shapes.Path pPath)
+                    pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#DB504A"));
+            }
+            finally
+            {
+                // Возврат в исходное состояние
+                _isDownloading = false;
+                _cts?.Dispose();
+                _cts = null;
+                try { Directory.Delete(tempDir, true); } catch { }
+
+                if (btn.Content is System.Windows.Shapes.Path pathIconReset)
+                    pathIconReset.Data = originalData;
+            }
         }
 
         private async void DownloadTranButton_Click(object sender, RoutedEventArgs e)
