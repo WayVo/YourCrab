@@ -1,0 +1,1096 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
+using YoutubeDLSharp;
+using YoutubeDLSharp.Metadata;
+using YoutubeDLSharp.Options;
+
+namespace YoutubeVideoGrabber
+{
+    public partial class MainWindow : Window
+    {
+        private readonly YoutubeDL _ytdl;
+        private VideoData? _currentVideoData;
+
+        // Списки для каскадирования
+        private List<QualityOption> _allVideoQualities = new();
+        private List<AudioTrackOption> _allAudioTracks = new();
+
+        // Управление скачиванием
+        private CancellationTokenSource? _cts;
+        private bool _isDownloading = false;
+
+        public MainWindow()
+        {
+            InitializeComponent();
+
+            var baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            _ytdl = new YoutubeDL
+            {
+                YoutubeDLPath = Path.Combine(baseDir, "tools", "yt-dlp.exe"),
+                FFmpegPath = Path.Combine(baseDir, "tools", "ffmpeg.exe"),
+                OutputFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads")
+            };
+
+            ShowEmptyState();
+        }
+
+        // ==========================================
+        // ПОИСК ИНФОРМАЦИИ
+        // ==========================================
+        private async void GetInfoButton_Click(object sender, RoutedEventArgs e)
+        {
+            var url = UrlTextBox.Text.Trim();
+
+            // Проверка на пустоту или плейсхолдер
+            if (string.IsNullOrWhiteSpace(url) || url == "https://www.youtube.com")
+            {
+                MessageBox.Show("Пожалуйста, вставьте ссылку на видео.");
+                return;
+            }
+
+            try
+            {
+                ResetDownloadUI();
+                ShowLoadingState();
+
+                var info = await _ytdl.RunVideoDataFetch(url);
+
+                if (!info.Success)
+                {
+                    ShowErrorState("Не удалось найти видео");
+                    return;
+                }
+
+                _currentVideoData = info.Data;
+                ShowLoadedState();
+            }
+            catch (Exception ex)
+            {
+                ShowErrorState("Произошла ошибка при загрузке");
+                MessageBox.Show($"Ошибка при поиске: {ex.Message}");
+            }
+        }
+
+        // ==========================================
+        // УПРАВЛЕНИЕ СОСТОЯНИЯМИ ИНТЕРФЕЙСА
+        // ==========================================
+        // === ВАШИ МЕТОДЫ УПРАВЛЕНИЯ СОСТОЯНИЯМИ ===
+
+
+        private void AnimateBackground(Color targetColor, double durationSeconds = 0.8)
+        {
+            // Убеждаемся, что текущий фон — это SolidColorBrush
+            if (PreviewBorder.Background is not SolidColorBrush brush)
+            {
+                brush = new SolidColorBrush(Colors.Transparent);
+                PreviewBorder.Background = brush;
+            }
+
+            // Создаем анимацию цвета
+            ColorAnimation colorAnimation = new ColorAnimation
+            {
+                To = targetColor,
+                Duration = TimeSpan.FromSeconds(durationSeconds),
+                // FillBehavior.HoldEnd оставляет цвет после окончания анимации
+                FillBehavior = FillBehavior.HoldEnd,
+                // Добавляем плавность (EaseInOut), чтобы переход был мягким
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut }
+            };
+
+            // Запускаем анимацию для свойства Color нашего Brush
+            brush.BeginAnimation(SolidColorBrush.ColorProperty, colorAnimation);
+        }
+
+        private void ShowEmptyState()
+        {
+
+            // Фон серый
+            AnimateBackground((Color)ColorConverter.ConvertFromString("#313131"));
+
+            StopSpinner();
+
+
+            // Прячем картинку, показываем пустой краб
+            PreviewImage.Visibility = Visibility.Collapsed;
+            CenterIcon.Source = (DrawingImage)FindResource("SmilyYCIcon");
+            CenterIcon.Width = 64;
+            CenterIcon.Height = 64;
+            CenterIcon.Visibility = Visibility.Visible;
+
+            // Тексты
+            TitleTextBlock.Text = "Начните поиск YouTube видео";
+            AuthorTextBlock.Text = "Вставьте ссылку на видео в текстовое поле";
+            AuthorTextBlock.Foreground = Brushes.White; // Делаем белым для акцента
+            DurationTextBlock.Text = "также можно скачать аудио и обложку";
+            DurationTextBlock.Foreground = Brushes.Gray;
+
+            RightDownloadPanel.Visibility = Visibility.Collapsed;
+        }
+
+        private void ShowLoadingState()
+        {
+            // Фон темный
+            AnimateBackground((Color)ColorConverter.ConvertFromString("#0A0A0A"));
+
+            // Прячем картинку, показываем спиннер
+            PreviewImage.Visibility = Visibility.Collapsed;
+            CenterIcon.Source = (DrawingImage)FindResource("LoadingIcon");
+            CenterIcon.Width = 32;
+            CenterIcon.Height = 32;
+            CenterIcon.Visibility = Visibility.Visible;
+
+            StartSpinner();
+
+            // Тексты
+            TitleTextBlock.Text = "Загрузка...";
+            AuthorTextBlock.Text = "...";
+            AuthorTextBlock.Foreground = Brushes.Gray;
+            DurationTextBlock.Text = "...";
+            DurationTextBlock.Foreground = Brushes.Gray;
+
+            RightDownloadPanel.Visibility = Visibility.Collapsed;
+        }
+
+
+
+    private void StartSpinner()
+        {
+            // Создаем трансформацию вращения
+            var rotateTransform = new RotateTransform();
+            CenterIcon.RenderTransform = rotateTransform;
+
+            // Создаем анимацию: от 0 до 360 градусов за 1 секунду, бесконечно
+            var animation = new DoubleAnimation
+            {
+                From = 0,
+                To = -360,
+                Duration = TimeSpan.FromSeconds(2),
+                RepeatBehavior = RepeatBehavior.Forever
+            };
+
+            // Запускаем анимацию
+            rotateTransform.BeginAnimation(RotateTransform.AngleProperty, animation);
+        }
+
+    private void StopSpinner()
+    {
+        // Останавливаем анимацию и сбрасываем трансформацию
+        if (CenterIcon.RenderTransform is RotateTransform rotateTransform)
+        {
+            rotateTransform.BeginAnimation(RotateTransform.AngleProperty, null);
+        }
+
+        // Сбрасываем трансформацию в исходное состояние, чтобы следующие иконки не были повернуты
+        CenterIcon.RenderTransform = Transform.Identity;
+    }
+
+    private void ShowErrorState(string errorMessage = "Ошибка загрузки")
+        {
+            AnimateBackground((Color)ColorConverter.ConvertFromString("#313131"));
+
+            StopSpinner();
+
+            PreviewImage.Visibility = Visibility.Collapsed;
+            CenterIcon.Source = (DrawingImage)FindResource("ErrorYCIcon");
+            CenterIcon.Width = 64;
+            CenterIcon.Height = 64;
+            CenterIcon.Visibility = Visibility.Visible;
+
+            TitleTextBlock.Text = errorMessage;
+            AuthorTextBlock.Text = "";
+            DurationTextBlock.Text = "";
+
+            RightDownloadPanel.Visibility = Visibility.Collapsed;
+        }
+
+        private void ShowLoadedState()
+        {
+
+            if (_currentVideoData == null) return;
+
+            // Фон стандартный
+            AnimateBackground((Color)ColorConverter.ConvertFromString("#313131"));
+
+            StopSpinner();
+
+            // Скрываем SVG-графику, показываем картинку
+            CenterIcon.Visibility = Visibility.Collapsed;
+            if (!string.IsNullOrEmpty(_currentVideoData.Thumbnail))
+            {
+                try
+                {
+                    var bmp = new BitmapImage();
+                    bmp.BeginInit();
+                    bmp.UriSource = new Uri(_currentVideoData.Thumbnail);
+                    bmp.CacheOption = BitmapCacheOption.OnLoad;
+                    bmp.EndInit();
+                    PreviewImage.Source = bmp;
+                    PreviewImage.Visibility = Visibility.Visible;
+
+                    var fadeIn = new DoubleAnimation
+                    {
+                        From = 0.0,
+                        To = 1.0,
+                        Duration = TimeSpan.FromSeconds(0.4),
+                        EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+                    };
+
+                    PreviewImage.BeginAnimation(UIElement.OpacityProperty, fadeIn);
+                }
+                catch { /* Игнорируем ошибки картинки */ }
+            }
+
+            // Тексты
+            TitleTextBlock.Text = _currentVideoData.Title;
+            AuthorTextBlock.Text = _currentVideoData.Uploader;
+            AuthorTextBlock.Foreground = Brushes.Gray;
+            DurationTextBlock.Text = TimeSpan.FromSeconds(_currentVideoData.Duration ?? 0).ToString(@"hh\:mm\:ss");
+            DurationTextBlock.Foreground = Brushes.Gray;
+
+            VideoIcon.Source = (DrawingImage)FindResource("videoIcon");
+            AudioIcon.Source = (DrawingImage)FindResource("audioIcon");
+            ThumbIcon.Source = (DrawingImage)FindResource("thumbIcon");
+            TranIcon.Source = (DrawingImage)FindResource("tranIcon");
+            SubIcon.Source = (DrawingImage)FindResource("subIcon");
+
+            // Показываем настройки
+            RightDownloadPanel.Visibility = Visibility.Visible;
+            PopulateFormats();
+        }
+
+        private void ResetDownloadUI()
+        {
+            // На всякий случай сбрасываем флаг, если загрузка зависла
+            _isDownloading = false;
+            _cts?.Dispose();
+            _cts = null;
+
+            // Очищаем ComboBox'ы видео
+            VideoFormatCombo.ItemsSource = null;
+            VideoQualityCombo.ItemsSource = null;
+            VideoAudioTrackCombo.ItemsSource = null;
+
+            // Очищаем ComboBox'ы аудио
+            AudioQualityCombo.ItemsSource = null;
+            AudioTrackCombo.ItemsSource = null;
+
+            // Сбрасываем все прогресс-бары и текст
+            ResetProgressBar(VideoProgressBar, VideoProgressText);
+            ResetProgressBar(AudioProgressBar, AudioProgressText);
+            ResetProgressBar(ThumbProgressBar, ThumbProgressText);
+            ResetProgressBar(TranProgressBar, TranProgressText);
+            ResetProgressBar(SubProgressBar, SubProgressText);
+        }
+
+        private void ResetProgressBar(ProgressBar pBar, TextBlock pText)
+        {
+            UpdateCircularProgress(pBar, pText, 0);
+            if (pBar.Template.FindName("ProgressPath", pBar) is System.Windows.Shapes.Path pPath)
+            {
+                pPath.Stroke = Brushes.DeepSkyBlue; // Возвращаем стандартный голубой цвет
+            }
+        }
+
+
+        private void UpdateCircularProgress(ProgressBar pBar, TextBlock pText, double percentage)
+        {
+            pBar.Value = percentage;
+            pText.Text = $"{percentage:F0}%";
+
+            if (pBar.Template.FindName("ProgressPath", pBar) is System.Windows.Shapes.Path path)
+            {
+                // Если 0% или меньше — полностью очищаем (бар пустой)
+                if (percentage <= 0)
+                {
+                    path.Data = Geometry.Empty;
+                    return;
+                }
+
+                // Радиус нашего кольца (диаметр 88 / 2)
+                double radius = 34;
+
+                // Если 100% — рисуем просто идеальный круг
+                if (percentage >= 100)
+                {
+                    path.Data = new EllipseGeometry(new Point(50, 50), radius, radius);
+                    return;
+                }
+
+                // Вычисляем угол (от 0 до 360)
+                double angle = (percentage / 100.0) * 360.0;
+                double angleRad = angle * Math.PI / 180.0;
+
+                // Стартовая точка всегда на 12 часах (X=50, Y=50-44=6)
+                Point startPoint = new Point(50, 16);
+
+                // Конечная точка дуги
+                double x = 50 + radius * Math.Sin(angleRad);
+                double y = 50 - radius * Math.Cos(angleRad);
+
+                // Строим дугу
+                PathFigure figure = new PathFigure
+                {
+                    StartPoint = startPoint,
+                    Segments = new PathSegmentCollection
+            {
+                new ArcSegment
+                {
+                    Point = new Point(x, y),
+                    Size = new Size(radius, radius),
+                    IsLargeArc = percentage > 50, // Если больше 50%, рисуем длинную дугу
+                    SweepDirection = SweepDirection.Clockwise,
+                    IsStroked = true
+                }
+            },
+                    IsClosed = false
+                };
+
+                PathGeometry geometry = new PathGeometry();
+                geometry.Figures.Add(figure);
+                path.Data = geometry;
+            }
+        }
+
+        // ==========================================
+        // ЛОГИКА КОМБОБОКСОВ (КАСКАДИРОВАНИЕ)
+        // ==========================================
+        private void PopulateFormats()
+        {
+            if (_currentVideoData == null) return;
+
+            // 1. Все доступные форматы видео (уникальные расширения)
+            var uniqueExtensions = _currentVideoData.Formats
+                .Where(f => f.VideoCodec != "none")
+                .Select(f => f.Extension)
+                .Distinct()
+                .ToList();
+
+            // Сортируем так, чтобы mp4 был первым (по умолчанию)
+            uniqueExtensions = uniqueExtensions.OrderByDescending(ext => ext == "mp4").ToList();
+
+            VideoFormatCombo.ItemsSource = uniqueExtensions;
+
+            // Выбираем первый (mp4), это вызовет событие SelectionChanged
+            if (uniqueExtensions.Any())
+            {
+                VideoFormatCombo.SelectedIndex = 0;
+                VideoFormatCombo_SelectionChanged(null, null);
+            }
+
+            // 1. Форматы аудио (всегда ставим MP3 первым)
+            var audioFormats = new List<string> { "MP3" };
+
+            // Берем ТОЛЬКО аудиопотоки. Проверяем, что видеокодека нет вообще.
+            var nativeFormats = _currentVideoData.Formats
+                .Where(f => f.AudioCodec != "none" &&
+                           (f.VideoCodec == "none" || string.IsNullOrEmpty(f.VideoCodec)))
+                .Select(f =>
+                {
+                    // Если расширение mp4, но это аудио — для пользователя это M4A
+                    string ext = f.Extension.ToUpper();
+                    if (ext == "MP4") ext = "M4A";
+                    return ext;
+                })
+                .Distinct()
+                .ToList();
+
+            audioFormats.AddRange(nativeFormats);
+            AudioFormatCombo.ItemsSource = audioFormats;
+            AudioFormatCombo.SelectedIndex = 0; // MP3 по умолчанию
+
+            AudioFormatCombo_SelectionChanged(null, null);
+
+            // --- НАСТРОЙКА ОБЛОЖКИ ---
+
+            // 1. Форматы обложки (YouTube отдает JPG и WebP, но мы дадим выбор)
+            ThumbFormatCombo.ItemsSource = new List<string> { "JPG", "PNG" };
+            ThumbFormatCombo.SelectedIndex = 0; // По умолчанию JPG
+
+            // 2. Разрешения (берем из метаданных, убираем дубликаты и сортируем от лучшего к худшему)
+            if (_currentVideoData.Thumbnails != null && _currentVideoData.Thumbnails.Any())
+            {
+                var thumbnails = _currentVideoData.Thumbnails
+                    .Where(t => t.Width.HasValue && t.Height.HasValue)
+                    .GroupBy(t => new { t.Width, t.Height })
+                    .Select(g => g.First())
+                    .OrderByDescending(t => t.Width)
+                    .Select(t => new ThumbnailOption
+                    {
+                        Url = t.Url,
+                        Width = t.Width!.Value,
+                        Height = t.Height!.Value
+                    })
+                    .ToList();
+
+                ThumbQualityCombo.ItemsSource = thumbnails;
+                ThumbQualityCombo.SelectedIndex = 0; // Лучшее разрешение по умолчанию
+            }
+        }
+
+        private void VideoFormatCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_currentVideoData == null || !(VideoFormatCombo.SelectedItem is string selectedExt)) return;
+
+            // 2. Все доступные разрешения для выбранного формата (без повторений)
+            var uniqueHeights = _currentVideoData.Formats
+                .Where(f => f.VideoCodec != "none" && f.Extension == selectedExt && f.Height.HasValue)
+                .GroupBy(f => f.Height!.Value) // Группируем, чтобы убрать дубликаты (например, avc1 и vp9 в одном разрешении)
+                .Select(g => g.First())        // Берем первый попавшийся формат для этого разрешения
+                .OrderByDescending(f => f.Height!.Value) // Сортируем от лучшего к худшему
+                .Select(f => new QualityOption
+                {
+                    FormatId = f.FormatId,
+                    Height = f.Height!.Value,
+                    Extension = f.Extension,
+                    DisplayName = $"{f.Height}p"
+                })
+                .ToList();
+
+            VideoQualityCombo.ItemsSource = uniqueHeights;
+
+            // 4. По умолчанию выбираем лучшее качество (первый элемент)
+            if (uniqueHeights.Any())
+                VideoQualityCombo.SelectedIndex = 0;
+
+            // 3. Все доступные аудиодорожки (уникальные языки)
+            // 3. Все доступные аудиодорожки (уникальные языки)
+            var uniqueAudioLangs = _currentVideoData.Formats
+                .Where(f => f.AudioCodec != "none")
+                .GroupBy(f => f.Language ?? "orig")
+                .Select(g => new
+                {
+                    Lang = g.Key,
+                    // Проверяем, есть ли среди форматов этого языка пометка "original"
+                    IsOriginal = g.Any(x => x.FormatNote?.ToLower().Contains("original") == true) || g.Key == "orig"
+                })
+                .ToList();
+
+            var audioOptions = new List<AudioTrackOption>();
+
+            foreach (var track in uniqueAudioLangs)
+            {
+                string display = track.Lang.ToUpper();
+                if (track.IsOriginal) display += " (Ориг.)";
+
+                audioOptions.Add(new AudioTrackOption
+                {
+                    LanguageCode = track.Lang,
+                    DisplayName = display,
+                    IsOriginal = track.IsOriginal // <--- Передаем флаг
+                });
+            }
+
+            // Добавляем опцию "Без звука" в начало списка
+            var finalAudioOptions = new List<AudioTrackOption>
+{
+    new AudioTrackOption { IsNoAudio = true, DisplayName = "Без звука" }
+};
+            finalAudioOptions.AddRange(audioOptions);
+
+            VideoAudioTrackCombo.ItemsSource = finalAudioOptions;
+
+            // === УМНОЕ ВЫДЕЛЕНИЕ ПО УМОЛЧАНИЮ ===
+            // Ищем индекс оригинальной дорожки
+            int originalIndex = finalAudioOptions.FindIndex(x => x.IsOriginal);
+
+            if (originalIndex >= 0)
+            {
+                // Если оригинал найден — выбираем его
+                VideoAudioTrackCombo.SelectedIndex = originalIndex;
+            }
+            else if (finalAudioOptions.Count > 1)
+            {
+                // Если оригинала нет (редкость), берем первую аудиодорожку (индекс 1, т.к. 0 - это "Без звука")
+                VideoAudioTrackCombo.SelectedIndex = 1;
+            }
+            else
+            {
+                // Если аудио вообще нет, выбираем "Без звука"
+                VideoAudioTrackCombo.SelectedIndex = 0;
+            }
+        }
+
+        private void AudioFormatCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_currentVideoData == null || !(AudioFormatCombo.SelectedItem is string selectedFormat)) return;
+
+            // Если выбран MP3, то качать мы будем m4a (или webm), так как нативного mp3 нет.
+            // Мы ищем лучший источник звука.
+            string sourceExtFilter = selectedFormat == "MP3" ? "m4a" : selectedFormat.ToLower();
+
+            // Если m4a нет, берем то, что есть
+            var availableAudio = _currentVideoData.Formats.Where(f => f.AudioCodec != "none").ToList();
+            if (sourceExtFilter == "m4a" && !availableAudio.Any(x => x.Extension == "m4a"))
+            {
+                sourceExtFilter = availableAudio.FirstOrDefault()?.Extension ?? "m4a";
+            }
+
+            // 2. Качества (битрейты) для выбранного формата
+            var qualities = availableAudio
+                .Where(f => f.Extension == sourceExtFilter && f.AudioBitrate.HasValue)
+                .GroupBy(f => Math.Round(f.AudioBitrate!.Value)) // Группируем по округленному значению
+                .Select(g => g.First())
+                .OrderByDescending(f => f.AudioBitrate!.Value)
+                .Select(f => new QualityOption
+                {
+                    FormatId = f.FormatId,
+                    Bitrate = (int)Math.Round(f.AudioBitrate!.Value), // <--- ОКРУГЛЯЕМ
+                    DisplayName = $"{(int)Math.Round(f.AudioBitrate!.Value)}kbps" // <--- ОКРУГЛЯЕМ
+                })
+                .ToList();
+
+            AudioQualityCombo.ItemsSource = qualities;
+            if (qualities.Any()) AudioQualityCombo.SelectedIndex = 0; // Лучшее качество по умолчанию
+
+            // 3. Аудиодорожки (языки) для выбранного формата
+            var uniqueLangs = availableAudio
+                .Where(f => f.Extension == sourceExtFilter)
+                .GroupBy(f => f.Language ?? "orig")
+                .Select(g => new
+                {
+                    Lang = g.Key,
+                    IsOriginal = g.Any(x => x.FormatNote?.ToLower().Contains("original") == true) || g.Key == "orig"
+                })
+                .ToList();
+
+            var audioOptions = new List<AudioTrackOption>();
+            foreach (var track in uniqueLangs)
+            {
+                string display = track.Lang.ToUpper();
+                if (track.IsOriginal) display += " (Ориг.)";
+
+                audioOptions.Add(new AudioTrackOption
+                {
+                    LanguageCode = track.Lang,
+                    DisplayName = display,
+                    IsOriginal = track.IsOriginal
+                });
+            }
+
+            AudioTrackCombo.ItemsSource = audioOptions;
+
+            // 4. Выделяем оригинальную дорожку по умолчанию
+            int origIndex = audioOptions.FindIndex(x => x.IsOriginal);
+            if (origIndex >= 0)
+                AudioTrackCombo.SelectedIndex = origIndex;
+            else if (audioOptions.Any())
+                AudioTrackCombo.SelectedIndex = 0;
+        }
+
+        // ==========================================
+        // СКАЧИВАНИЕ ВИДЕО И АУДИО
+        // ==========================================
+        private async void DownloadVideoButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isDownloading)
+            {
+                _cts?.Cancel();
+                return;
+            }
+
+            // Получаем выбранные параметры
+            if (!(VideoQualityCombo.SelectedItem is QualityOption selectedQuality)) return;
+            var selectedAudio = VideoAudioTrackCombo.SelectedItem as AudioTrackOption;
+
+            string formatString;
+            string audioSuffix;
+
+            if (selectedAudio != null && selectedAudio.IsNoAudio)
+            {
+                // Скачиваем только видео
+                formatString = selectedQuality.FormatId;
+                audioSuffix = "noaudio";
+            }
+            else if (selectedAudio != null && !string.IsNullOrEmpty(selectedAudio.LanguageCode))
+            {
+                // Скачиваем видео + аудио на нужном языке (с откатом на лучшее, если языка нет)
+                formatString = $"{selectedQuality.FormatId}+bestaudio[language^={selectedAudio.LanguageCode}]/bestaudio";
+                audioSuffix = selectedAudio.LanguageCode.ToLower();
+            }
+            else
+            {
+                // Дефолтный вариант (видео + лучшее аудио)
+                formatString = $"{selectedQuality.FormatId}+bestaudio/best";
+                audioSuffix = "default";
+            }
+
+            // === ФОРМИРОВАНИЕ ИМЕНИ ФАЙЛА ===
+            // Берем название видео, чистим его от запрещенных символов
+            string safeTitle = SanitizeFileName(_currentVideoData?.Title ?? "video");
+
+            // Собираем финальное имя: Название_1080p_en.mp4
+            string defaultFileName = $"{safeTitle}_{selectedQuality.Height}p_{audioSuffix}.mp4";
+
+            var saveFileDialog = new Microsoft.Win32.SaveFileDialog
+            {
+                FileName = defaultFileName, // Подставляем наше красивое имя
+                DefaultExt = ".mp4",
+                Filter = "MP4 Video|*.mp4|All Files|*.*"
+            };
+
+            if (saveFileDialog.ShowDialog() != true) return;
+
+            await ExecuteDownloadAsync(formatString, saveFileDialog.FileName,
+                VideoProgressBar, VideoProgressText, (Button)sender, extractAudio: false);
+        }
+
+
+        private async void DownloadAudioButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isDownloading) { _cts?.Cancel(); return; }
+
+            if (!(AudioQualityCombo.SelectedItem is QualityOption selectedQuality)) return;
+            var selectedTrack = AudioTrackCombo.SelectedItem as AudioTrackOption;
+            string selectedFormat = AudioFormatCombo.SelectedItem as string ?? "MP3";
+
+            string formatString = selectedQuality.FormatId;
+            if (selectedTrack != null && !string.IsNullOrEmpty(selectedTrack.LanguageCode))
+            {
+                formatString = $"{selectedQuality.FormatId}/bestaudio[language^={selectedTrack.LanguageCode}]/bestaudio";
+            }
+
+            string langSuffix = selectedTrack?.LanguageCode.ToLower() ?? "orig";
+            string safeTitle = SanitizeFileName(_currentVideoData?.Title ?? "audio");
+
+            // ПУНКТ 4: Добавляем битрейт в имя файла
+            string bitrateSuffix = selectedQuality.Bitrate.HasValue ? $"{selectedQuality.Bitrate}kbps_" : "";
+
+            string fileExt = selectedFormat == "MP3" ? ".mp3" : $".{selectedFormat.ToLower()}";
+            string defaultFileName = $"{safeTitle}_{bitrateSuffix}{langSuffix}{fileExt}";
+
+            var saveFileDialog = new Microsoft.Win32.SaveFileDialog
+            {
+                FileName = defaultFileName,
+                DefaultExt = fileExt,
+                Filter = $"{selectedFormat} Audio|*{fileExt}|All Files|*.*"
+            };
+
+            if (saveFileDialog.ShowDialog() != true) return;
+
+            // ПУНКТ 2: НЕ задаем Output здесь. Пусть ExecuteDownloadAsync сам разбирается с Temp.
+            var customOpts = new OptionSet { Format = formatString };
+
+            if (selectedFormat == "MP3")
+            {
+                customOpts.ExtractAudio = true;
+                customOpts.AudioFormat = AudioConversionFormat.Mp3;
+            }
+
+            await ExecuteDownloadAsync(formatString, saveFileDialog.FileName,
+                AudioProgressBar, AudioProgressText, (Button)sender,
+                extractAudio: selectedFormat == "MP3",
+                customOptions: customOpts);
+        }
+
+        private async void DownloadThumbButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isDownloading) { _cts?.Cancel(); return; }
+            if (!(ThumbQualityCombo.SelectedItem is ThumbnailOption selectedThumb)) return;
+
+            string selectedFormat = ThumbFormatCombo.SelectedItem as string ?? "JPG";
+            string ext = selectedFormat == "PNG" ? ".png" : ".jpg";
+
+            // Пункт 4: Добавляем разрешение в название файла
+            string safeTitle = SanitizeFileName(_currentVideoData?.Title ?? "thumbnail");
+            string defaultFileName = $"{safeTitle}_{selectedThumb.DisplayName}{ext}";
+
+            var saveFileDialog = new Microsoft.Win32.SaveFileDialog
+            {
+                FileName = defaultFileName,
+                DefaultExt = ext,
+                Filter = $"{selectedFormat} Image|*{ext}|All Files|*.*"
+            };
+
+            if (saveFileDialog.ShowDialog() != true) return;
+
+            // Вызываем новый метод для скачивания картинки
+            await DownloadImageAsync(selectedThumb.Url, saveFileDialog.FileName, selectedFormat,
+                ThumbProgressBar, ThumbProgressText, (Button)sender);
+        }
+
+
+        private async void DownloadSubButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isDownloading)
+            {
+                _cts?.Cancel();
+                return;
+            }
+
+            if (_currentVideoData == null) return;
+
+            // Получаем выбранный язык (например, "en", "ru")
+            string lang = "en"; // По умолчанию
+            if (SubLanguageCombo.SelectedItem is AudioTrackOption selectedLang)
+                lang = selectedLang.LanguageCode;
+
+            var saveFileDialog = new Microsoft.Win32.SaveFileDialog
+            {
+                FileName = SanitizeFileName(_currentVideoData.Title) + "." + lang + ".srt",
+                DefaultExt = ".srt",
+                Filter = "Subtitle|*.srt|All Files|*.*"
+            };
+
+            if (saveFileDialog.ShowDialog() != true) return;
+
+            var opts = new OptionSet
+            {
+                SkipDownload = true,                // Не качать видео
+                WriteSubs = true,                   // Писать субтитры (ручные)
+                WriteAutoSubs = true,               // Писать авто-субтитры (если ручных нет)
+                ConvertSubs = "srt",                // Конвертировать в SRT
+                Output = saveFileDialog.FileName
+            };
+
+            opts.AddCustomOption("--sub-langs", lang);
+
+            await ExecuteDownloadAsync("", saveFileDialog.FileName, SubProgressBar, SubProgressText, (Button)sender,
+                extractAudio: false, customOptions: opts);
+        }
+
+        private async void DownloadTranButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isDownloading)
+            {
+                _cts?.Cancel();
+                return;
+            }
+
+            if (_currentVideoData == null) return;
+
+            string lang = "en";
+            if (TranLanguageCombo.SelectedItem is AudioTrackOption selectedLang)
+                lang = selectedLang.LanguageCode;
+
+            var saveFileDialog = new Microsoft.Win32.SaveFileDialog
+            {
+                FileName = SanitizeFileName(_currentVideoData.Title) + ".txt",
+                DefaultExt = ".txt",
+                Filter = "Text|*.txt|All Files|*.*"
+            };
+
+            if (saveFileDialog.ShowDialog() != true) return;
+
+            // Сначала скачиваем как SRT (временно)
+            string tempSrtPath = saveFileDialog.FileName + ".srt";
+
+            var opts = new OptionSet
+            {
+                SkipDownload = true,
+                WriteAutoSubs = true,
+                ConvertSubs = "srt",
+                Output = tempSrtPath
+            };
+
+            opts.AddCustomOption("--sub-langs", lang);
+
+            // Вызываем наш метод (он скачает SRT)
+            await ExecuteDownloadAsync("", tempSrtPath, TranProgressBar, TranProgressText, (Button)sender,
+                extractAudio: false, customOptions: opts);
+
+            // После скачивания конвертируем SRT в TXT
+            if (File.Exists(tempSrtPath))
+            {
+                try
+                {
+                    string srtContent = File.ReadAllText(tempSrtPath);
+                    string txtContent = ConvertSrtToTxt(srtContent);
+                    File.WriteAllText(saveFileDialog.FileName, txtContent);
+                    File.Delete(tempSrtPath); // Удаляем временный файл
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Не удалось конвертировать в TXT: {ex.Message}");
+                }
+            }
+        }
+
+        // Вспомогательный метод для очистки SRT от таймкодов
+        private string ConvertSrtToTxt(string srt)
+        {
+            var lines = srt.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
+            var result = new System.Text.StringBuilder();
+
+            foreach (var line in lines)
+            {
+                // Пропускаем пустые строки, номера и таймкоды (содержат "-->")
+                if (string.IsNullOrWhiteSpace(line) ||
+                    line.Trim().All(char.IsDigit) ||
+                    line.Contains("-->"))
+                {
+                    continue;
+                }
+                result.AppendLine(line.Trim());
+            }
+            return result.ToString();
+        }
+
+        private async Task ExecuteDownloadAsync(string formatString, string outputPath,
+    ProgressBar pBar, TextBlock pText, Button btn, bool extractAudio, OptionSet? customOptions = null)
+        {
+            string tempDir = Path.Combine(Path.GetTempPath(), "YourCrab_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempDir);
+
+            System.Windows.Shapes.Path? btnIcon = btn.Content as System.Windows.Shapes.Path;
+            Geometry? originalData = btnIcon?.Data;
+            Brush? originalStroke = btnIcon?.Stroke;
+            double originalStrokeThickness = btnIcon?.StrokeThickness ?? 0;
+
+            try
+            {
+                _isDownloading = true;
+                _cts = new CancellationTokenSource();
+
+                if (btnIcon != null)
+                {
+
+                    btnIcon.Data = Geometry.Parse("M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM23 13C24.6569 13 26 14.3431 26 16C26 17.6569 24.6569 19 23 19H9C7.34315 19 6 17.6569 6 16C6 14.3431 7.34315 13 9 13H23Z");
+
+                    btn.ToolTip = "Отменить скачивание";
+                }
+
+                UpdateCircularProgress(pBar, pText, 0);
+
+                OptionSet opts = customOptions ?? new OptionSet();
+
+                // ПРИНУДИТЕЛЬНО ставим Output во временную папку, независимо от customOptions!
+                opts.Output = Path.Combine(tempDir, "tempfile.%(ext)s");
+
+                // Если это видео (customOptions == null), добавляем остальные настройки
+                if (customOptions == null)
+                {
+                    opts.JsRuntimes = "deno";
+                    opts.ExtractAudio = extractAudio;
+                    opts.AudioFormat = extractAudio ? AudioConversionFormat.Mp3 : AudioConversionFormat.Best;
+                    opts.MergeOutputFormat = DownloadMergeFormat.Mp4;
+                }
+
+                // Переменная для запоминания максимального прогресса
+                double maxPercent = 0;
+
+                var progress = new Progress<DownloadProgress>(p =>
+                {
+                    // Игнорируем события, если нажата отмена
+                    if (_cts == null || _cts.IsCancellationRequested) return;
+
+                    if (p.Progress >= 0)
+                    {
+                        double currentPercent = p.Progress * 100;
+
+                        // Если текущий процент больше, чем мы видели раньше — обновляем
+                        if (currentPercent > maxPercent)
+                        {
+                            maxPercent = currentPercent;
+                        }
+
+                        // Ограничиваем до 99%, чтобы бар не заполнился раньше времени
+                        if (maxPercent > 99) maxPercent = 99;
+
+                        // Обновляем круг
+                        UpdateCircularProgress(pBar, pText, maxPercent);
+                    }
+                });
+
+                var res = await _ytdl.RunVideoDownload(
+                    _currentVideoData!.WebpageUrl,
+                    overrideOptions: opts,
+                    progress: progress,
+                    ct: _cts.Token);
+
+                if (res.Success)
+                {
+                    UpdateCircularProgress(pBar, pText, 100);
+                    if (pBar.Template.FindName("ProgressPath", pBar) is System.Windows.Shapes.Path pPath)
+                        pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#06BA63"));
+
+                    string targetExt = Path.GetExtension(outputPath);
+                    string downloadedFile = Path.Combine(tempDir, "tempfile" + targetExt);
+
+                    if (File.Exists(downloadedFile))
+                    {
+                        File.Move(downloadedFile, outputPath, true);
+                    }
+                    else
+                    {
+                        var files = Directory.GetFiles(tempDir, "*" + targetExt);
+                        if (files.Length > 0) File.Move(files[0], outputPath, true);
+                    }
+
+                }
+                else
+                {
+                    pText.Text = "Ошибка";
+                    if (pBar.Template.FindName("ProgressPath", pBar) is System.Windows.Shapes.Path pPath)
+                        pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#DB504A"));
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                UpdateCircularProgress(pBar, pText, 0);
+
+                if (pBar.Template.FindName("ProgressPath", pBar) is System.Windows.Shapes.Path pPath)
+                    pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#34E5FF"));
+
+                try { if (File.Exists(outputPath)) File.Delete(outputPath); } catch { }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка скачивания: {ex.Message}");
+                pText.Text = "Сбой";
+            }
+            finally
+            {
+                // === 3. ВОЗВРАЩАЕМ ИКОНКУ СКАЧИВАНИЯ ===
+                _isDownloading = false;
+                _cts?.Dispose();
+                _cts = null;
+
+                if (btnIcon != null)
+                {
+                    // Возвращаем оригинальные настройки
+                    btnIcon.Data = originalData;
+                    btnIcon.Stroke = originalStroke;
+                    btnIcon.StrokeThickness = originalStrokeThickness;
+
+                    btn.ToolTip = "Скачать";
+                }
+
+                try
+                {
+                    if (Directory.Exists(tempDir))
+                        Directory.Delete(tempDir, true);
+                }
+                catch { }
+            }
+        }
+
+        private async Task DownloadImageAsync(string imageUrl, string outputPath, string format,
+           ProgressBar pBar, TextBlock pText, Button btn)
+        {
+            object originalContent = btn.Content;
+            Geometry? originalData = (btn.Content as System.Windows.Shapes.Path)?.Data;
+
+            try
+            {
+                _isDownloading = true;
+                _cts = new CancellationTokenSource();
+
+                // Меняем иконку на отмену
+                if (btn.Content is System.Windows.Shapes.Path pathIcon)
+                    pathIcon.Data = Geometry.Parse("M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM23 13C24.6569 13 26 14.3431 26 16C26 17.6569 24.6569 19 23 19H9C7.34315 19 6 17.6569 6 16C6 14.3431 7.34315 13 9 13H23Z");
+
+
+                UpdateCircularProgress(pBar, pText, 0);
+
+                // Скачиваем картинку через HttpClient
+                using var client = new HttpClient();
+                byte[] imageBytes = await client.GetByteArrayAsync(imageUrl, _cts.Token);
+
+                // Конвертируем в PNG, если нужно, или просто сохраняем JPG
+                if (format == "PNG")
+                {
+                    using var ms = new MemoryStream(imageBytes);
+                    var bmp = new BitmapImage();
+                    bmp.BeginInit();
+                    bmp.CacheOption = BitmapCacheOption.OnLoad;
+                    bmp.StreamSource = ms;
+                    bmp.EndInit();
+
+                    var encoder = new PngBitmapEncoder();
+                    encoder.Frames.Add(BitmapFrame.Create(bmp));
+                    using var fs = File.Create(outputPath);
+                    encoder.Save(fs);
+                }
+                else
+                {
+                    await File.WriteAllBytesAsync(outputPath, imageBytes, _cts.Token);
+                }
+
+                // Успешно завершено
+                UpdateCircularProgress(pBar, pText, 100);
+                if (pBar.Template.FindName("ProgressPath", pBar) is System.Windows.Shapes.Path pPath)
+                    pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#06BA63"));
+            }
+            catch (OperationCanceledException)
+            {
+                UpdateCircularProgress(pBar, pText, 0);
+                if (pBar.Template.FindName("ProgressPath", pBar) is System.Windows.Shapes.Path pPath)
+                    pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#34E5FF"));
+                try { if (File.Exists(outputPath)) File.Delete(outputPath); } catch { }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка скачивания обложки: {ex.Message}");
+                pText.Text = "Сбой";
+                if (pBar.Template.FindName("ProgressPath", pBar) is System.Windows.Shapes.Path pPath)
+                    pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#DB504A"));
+            }
+            finally
+            {
+                _isDownloading = false;
+                _cts?.Dispose();
+                _cts = null;
+
+                if (btn.Content is System.Windows.Shapes.Path pathIconReset)
+                    pathIconReset.Data = originalData;
+            }
+        }
+
+        // Вспомогательный метод для безопасного имени файла
+        private string SanitizeFileName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return "video";
+            var invalid = Path.GetInvalidFileNameChars();
+            return string.Concat(name.Where(c => !invalid.Contains(c))).Trim();
+        }
+
+        // 1. Принудительный фокус при клике на любое место в строке поиска
+        private void SearchBorder_PreviewMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            // Проверяем, что клик был не по кнопке поиска
+            if (!(e.OriginalSource is Button || (e.OriginalSource is System.Windows.Shapes.Path path && path.Parent is Button)))
+            {
+                UrlTextBox.Focus();
+            }
+        }
+
+        // 2. Скрываем подсказку, когда поле получает фокус (клик или Tab)
+        private void UrlTextBox_GotFocus(object sender, RoutedEventArgs e)
+        {
+            PlaceholderText.Visibility = Visibility.Collapsed;
+        }
+
+        // 3. Показываем подсказку, если поле потеряло фокус (клик в другое место) И оно пустое
+        private void UrlTextBox_LostFocus(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrEmpty(UrlTextBox.Text))
+            {
+                PlaceholderText.Visibility = Visibility.Visible;
+            }
+        }
+
+        // 4. Обработка вставки (якорение к левому краю)
+        private void UrlTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (e.Changes.Any(c => c.AddedLength > 5))
+            {
+                UrlTextBox.CaretIndex = 0;
+            }
+        }
+
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+    }
+}

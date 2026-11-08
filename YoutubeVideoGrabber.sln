@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37111.16 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "YoutubeVideoGrabber", "YoutubeVideoGrabber.csproj", "{BDEEE4F4-183F-427A-8C3A-E11BAFE6218D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{BDEEE4F4-183F-427A-8C3A-E11BAFE6218D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BDEEE4F4-183F-427A-8C3A-E11BAFE6218D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BDEEE4F4-183F-427A-8C3A-E11BAFE6218D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BDEEE4F4-183F-427A-8C3A-E11BAFE6218D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {7EBD324E-04D3-49D5-98A1-5880F446CD9B}
+	EndGlobalSection
+EndGlobal
