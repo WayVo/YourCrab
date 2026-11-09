@@ -1,6 +1,7 @@
 ﻿using QuestPDF.Fluent;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -1000,7 +1001,6 @@ namespace YoutubeVideoGrabber
             }
         }
 
-        // Универсальный метод очистки субтитров от времени
         private string ConvertSubtitleToTxt(string content)
         {
             var lines = content.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
@@ -1009,11 +1009,10 @@ namespace YoutubeVideoGrabber
             foreach (var line in lines)
             {
                 string trimmed = line.Trim();
-                // Пропускаем пустые строки, номера строк (только цифры) и таймкоды (содержат "-->")
                 if (string.IsNullOrWhiteSpace(trimmed) ||
                     trimmed.All(char.IsDigit) ||
                     trimmed.Contains("-->") ||
-                    trimmed.StartsWith("WEBVTT")) // Для формата .vtt
+                    trimmed.StartsWith("WEBVTT"))
                 {
                     continue;
                 }
@@ -1022,7 +1021,6 @@ namespace YoutubeVideoGrabber
             return result.ToString();
         }
 
-        // Сохранение в выбранный формат
         private async Task SaveTranscriptAsync(string text, string path, string format)
         {
             if (format == "TXT" || format == "MD")
@@ -1084,10 +1082,8 @@ namespace YoutubeVideoGrabber
 
                 OptionSet opts = customOptions ?? new OptionSet();
 
-                // ПРИНУДИТЕЛЬНО ставим Output во временную папку, независимо от customOptions!
                 opts.Output = Path.Combine(tempDir, "tempfile.%(ext)s");
 
-                // Если это видео (customOptions == null), добавляем остальные настройки
                 if (customOptions == null)
                 {
                     opts.JsRuntimes = "deno";
@@ -1096,28 +1092,23 @@ namespace YoutubeVideoGrabber
                     opts.MergeOutputFormat = DownloadMergeFormat.Mp4;
                 }
 
-                // Переменная для запоминания максимального прогресса
                 double maxPercent = 0;
 
                 var progress = new Progress<DownloadProgress>(p =>
                 {
-                    // Игнорируем события, если нажата отмена
                     if (_cts == null || _cts.IsCancellationRequested) return;
 
                     if (p.Progress >= 0)
                     {
                         double currentPercent = p.Progress * 100;
 
-                        // Если текущий процент больше, чем мы видели раньше — обновляем
                         if (currentPercent > maxPercent)
                         {
                             maxPercent = currentPercent;
                         }
 
-                        // Ограничиваем до 99%, чтобы бар не заполнился раньше времени
                         if (maxPercent > 99) maxPercent = 99;
 
-                        // Обновляем круг
                         UpdateCircularProgress(pBar, pText, maxPercent);
                     }
                 });
@@ -1171,14 +1162,12 @@ namespace YoutubeVideoGrabber
             }
             finally
             {
-                // === 3. ВОЗВРАЩАЕМ ИКОНКУ СКАЧИВАНИЯ ===
                 _isDownloading = false;
                 _cts?.Dispose();
                 _cts = null;
 
                 if (btnIcon != null)
                 {
-                    // Возвращаем оригинальные настройки
                     btnIcon.Data = originalData;
                     btnIcon.Stroke = originalStroke;
                     btnIcon.StrokeThickness = originalStrokeThickness;
@@ -1206,18 +1195,15 @@ namespace YoutubeVideoGrabber
                 _isDownloading = true;
                 _cts = new CancellationTokenSource();
 
-                // Меняем иконку на отмену
                 if (btn.Content is System.Windows.Shapes.Path pathIcon)
                     pathIcon.Data = Geometry.Parse("M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM23 13C24.6569 13 26 14.3431 26 16C26 17.6569 24.6569 19 23 19H9C7.34315 19 6 17.6569 6 16C6 14.3431 7.34315 13 9 13H23Z");
 
 
                 UpdateCircularProgress(pBar, pText, 0);
 
-                // Скачиваем картинку через HttpClient
                 using var client = new HttpClient();
                 byte[] imageBytes = await client.GetByteArrayAsync(imageUrl, _cts.Token);
 
-                // Конвертируем в PNG, если нужно, или просто сохраняем JPG
                 if (format == "PNG")
                 {
                     using var ms = new MemoryStream(imageBytes);
@@ -1237,7 +1223,6 @@ namespace YoutubeVideoGrabber
                     await File.WriteAllBytesAsync(outputPath, imageBytes, _cts.Token);
                 }
 
-                // Успешно завершено
                 UpdateCircularProgress(pBar, pText, 100);
                 if (pBar.Template.FindName("ProgressPath", pBar) is System.Windows.Shapes.Path pPath)
                     pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#06BA63"));
@@ -1275,23 +1260,19 @@ namespace YoutubeVideoGrabber
             return string.Concat(name.Where(c => !invalid.Contains(c))).Trim();
         }
 
-        // 1. Принудительный фокус при клике на любое место в строке поиска
         private void SearchBorder_PreviewMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
-            // Проверяем, что клик был не по кнопке поиска
             if (!(e.OriginalSource is Button || (e.OriginalSource is System.Windows.Shapes.Path path && path.Parent is Button)))
             {
                 UrlTextBox.Focus();
             }
         }
 
-        // 2. Скрываем подсказку, когда поле получает фокус (клик или Tab)
         private void UrlTextBox_GotFocus(object sender, RoutedEventArgs e)
         {
             PlaceholderText.Visibility = Visibility.Collapsed;
         }
 
-        // 3. Показываем подсказку, если поле потеряло фокус (клик в другое место) И оно пустое
         private void UrlTextBox_LostFocus(object sender, RoutedEventArgs e)
         {
             if (string.IsNullOrEmpty(UrlTextBox.Text))
@@ -1300,7 +1281,6 @@ namespace YoutubeVideoGrabber
             }
         }
 
-        // 4. Обработка вставки (якорение к левому краю)
         private void UrlTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (e.Changes.Any(c => c.AddedLength > 5))
@@ -1309,7 +1289,34 @@ namespace YoutubeVideoGrabber
             }
         }
 
-        private void Button_Click(object sender, RoutedEventArgs e)
+        private void LinkTelegram_Click(object sender, RoutedEventArgs e)
+            {
+                OpenUrl("https://t.me/wayvowav");
+            }
+
+            private void LinkGitHub_Click(object sender, RoutedEventArgs e)
+            {
+                OpenUrl("https://github.com/WayVo");
+            }
+
+            private void HelpButton_Click(object sender, RoutedEventArgs e)
+            {
+
+            }
+
+            private void OpenUrl(string url)
+            {
+                try
+                {
+                    Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Не удалось открыть ссылку: {ex.Message}");
+                }
+            }
+
+    private void Button_Click(object sender, RoutedEventArgs e)
         {
 
         }
