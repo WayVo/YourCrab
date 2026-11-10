@@ -1301,7 +1301,10 @@ namespace YoutubeVideoGrabber
 
             private void HelpButton_Click(object sender, RoutedEventArgs e)
             {
+                var helpWindow = new HelpWindow();
 
+                helpWindow.Owner = this;
+                helpWindow.ShowDialog();
             }
 
             private void OpenUrl(string url)
