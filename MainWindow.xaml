@@ -242,8 +242,8 @@
             <DrawingImage.Drawing>
                 <DrawingGroup ClipGeometry="M0,0 V32 H32 V0 H0 Z">
                     <GeometryDrawing Brush="#FFDB504A" Geometry="F1 M32,32z M0,0z M31.2363,12.0361L16.1514,27.1211 1.06641,12.0361 8.5332,4.56934 8.5332,11.8848 11.6572,11.8848 8.45801,15.084 16,22.627 23.543,15.084 20.3438,11.8848 23.4668,11.8848 23.4668,4.2666 31.2363,12.0361z M22.0342,15.084L16,21.1182 9.96582,15.084 16,9.05078 22.0342,15.084z" />
-                    <GeometryDrawing Brush="#FFD9D9D9" Geometry="F1 M32,32z M0,0z M17.0667,14.5511L18.6667,13.1654 18.6667,15.9367 17.0667,14.5511z" />
-                    <GeometryDrawing Brush="#FFD9D9D9" Geometry="F1 M32,32z M0,0z M14.9333,14.551L13.3333,15.9367 13.3333,13.1654 14.9333,14.551z" />
+                    <GeometryDrawing Brush="#FFFFFFFF" Geometry="F1 M32,32z M0,0z M20,14.333L19,15 20,15.666 20,17 17,15 20,13 20,14.333z" />
+                    <GeometryDrawing Brush="#FFFFFFFF" Geometry="F1 M32,32z M0,0z M12,14.333L13,15 12,15.666 12,17 15,15 12,13 12,14.333z" />
                 </DrawingGroup>
             </DrawingImage.Drawing>
         </DrawingImage>
@@ -265,6 +265,29 @@
                     <GeometryDrawing Brush="#FFFFFFFF">
                         <GeometryDrawing.Geometry>
                             <RectangleGeometry RadiusX="5" RadiusY="5" Rect="38,27,10,10" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+
+        <DrawingImage x:Key="SmilyYCHoverIcon">
+            <DrawingImage.Drawing>
+                <DrawingGroup ClipGeometry="M0,0 V64 H64 V0 H0 Z">
+                    <GeometryDrawing Brush="#FFDB504A">
+                        <GeometryDrawing.Geometry>
+                            <RectangleGeometry RadiusX="5" RadiusY="5" Rect="0,10.5,64,42" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#FFFFFFFF" Geometry="F1 M64,64z M0,0z M37,38C37,39.5913 36.4732,41.1174 35.5355,42.2426 34.5979,43.3679 33.3261,44 32,44 30.6739,44 29.4021,43.3679 28.4645,42.2426 27.5268,41.1174 27,39.5913 27,38L32,38 37,38z" />
+                    <GeometryDrawing Brush="#FFFFFFFF">
+                        <GeometryDrawing.Geometry>
+                            <RectangleGeometry RadiusX="6" RadiusY="6" Rect="14,25,12,12" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#FFFFFFFF">
+                        <GeometryDrawing.Geometry>
+                            <RectangleGeometry RadiusX="6" RadiusY="6" Rect="38,25,12,12" />
                         </GeometryDrawing.Geometry>
                     </GeometryDrawing>
                 </DrawingGroup>
@@ -357,6 +380,33 @@
                             </GeometryDrawing.Geometry>
                         </GeometryDrawing>
                     </DrawingGroup>
+                </DrawingGroup>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+
+        <DrawingImage x:Key="ErrorYCHoverIcon">
+            <DrawingImage.Drawing>
+                <DrawingGroup ClipGeometry="M0,0 V64 H64 V0 H0 Z">
+                    <GeometryDrawing Brush="#FF595959">
+                        <GeometryDrawing.Geometry>
+                            <RectangleGeometry RadiusX="5" RadiusY="5" Rect="0,11,64,42" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#FFFFFFFF">
+                        <GeometryDrawing.Geometry>
+                            <RectangleGeometry RadiusX="2" RadiusY="2" Rect="16,26,12,4" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#FFFFFFFF">
+                        <GeometryDrawing.Geometry>
+                            <RectangleGeometry RadiusX="2" RadiusY="2" Rect="36,26,12,4" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#FFFFFFFF">
+                        <GeometryDrawing.Geometry>
+                            <RectangleGeometry RadiusX="0" RadiusY="0" Rect="14,36,36,3" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
                 </DrawingGroup>
             </DrawingImage.Drawing>
         </DrawingImage>
@@ -595,7 +645,31 @@
                 <Border x:Name="PreviewBorder" Width="320" Height="180" CornerRadius="15" ClipToBounds="True" Background="#313131" Margin="0,0,0,10">
                     <Grid>
                         <Image x:Name="PreviewImage" Stretch="UniformToFill" Visibility="Collapsed" Opacity="0"/>
-                        <Image x:Name="CenterIcon" Width="64" Height="64" Visibility="Visible" RenderTransformOrigin="0.5,0.5"/>
+                        
+                        <Grid x:Name="CenterIconContainer" Width="64" Height="64"
+                          Background="Transparent"
+                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                          MouseEnter="CenterIconContainer_MouseEnter" 
+                          MouseLeave="CenterIconContainer_MouseLeave">
+
+                            <!-- 1. КОНТЕЙНЕР УЛЫБКИ -->
+                            <Grid x:Name="SmileyContainer" Visibility="Visible">
+                                <Image x:Name="SmileyNormal" Source="{StaticResource SmilyYCIcon}" Stretch="Uniform" Opacity="1"/>
+                                <Image x:Name="SmileyHover" Source="{StaticResource SmilyYCHoverIcon}" Stretch="Uniform" Opacity="0"/>
+                            </Grid>
+
+                            <!-- 2. КОНТЕЙНЕР ОШИБКИ -->
+                            <Grid x:Name="ErrorContainer" Visibility="Collapsed">
+                                <Image x:Name="ErrorNormal" Source="{StaticResource ErrorYCIcon}" Stretch="Uniform" Opacity="1"/>
+                                <Image x:Name="ErrorHover" Source="{StaticResource ErrorYCHoverIcon}" Stretch="Uniform" Opacity="0"/>
+                            </Grid>
+
+                            <!-- 3. ИКОНКА ЗАГРУЗКИ (Спиннер) -->
+                            <Image x:Name="LoadingIcon" Source="{StaticResource LoadingIcon}" 
+                               Width="32" Height="32" 
+                               Visibility="Collapsed" 
+                               RenderTransformOrigin="0.5,0.5"/>
+                        </Grid>
                     </Grid>
                 </Border>
 

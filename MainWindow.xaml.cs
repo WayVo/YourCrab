@@ -86,74 +86,68 @@ namespace YoutubeVideoGrabber
         // ==========================================
         // УПРАВЛЕНИЕ СОСТОЯНИЯМИ ИНТЕРФЕЙСА
         // ==========================================
-        // === ВАШИ МЕТОДЫ УПРАВЛЕНИЯ СОСТОЯНИЯМИ ===
-
 
         private void AnimateBackground(Color targetColor, double durationSeconds = 0.8)
         {
-            // Убеждаемся, что текущий фон — это SolidColorBrush
             if (PreviewBorder.Background is not SolidColorBrush brush)
             {
                 brush = new SolidColorBrush(Colors.Transparent);
                 PreviewBorder.Background = brush;
             }
 
-            // Создаем анимацию цвета
             ColorAnimation colorAnimation = new ColorAnimation
             {
                 To = targetColor,
                 Duration = TimeSpan.FromSeconds(durationSeconds),
-                // FillBehavior.HoldEnd оставляет цвет после окончания анимации
                 FillBehavior = FillBehavior.HoldEnd,
-                // Добавляем плавность (EaseInOut), чтобы переход был мягким
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut }
             };
 
-            // Запускаем анимацию для свойства Color нашего Brush
             brush.BeginAnimation(SolidColorBrush.ColorProperty, colorAnimation);
         }
 
         private void ShowEmptyState()
         {
-
-            // Фон серый
             AnimateBackground((Color)ColorConverter.ConvertFromString("#313131"));
-
             StopSpinner();
 
-
-            // Прячем картинку, показываем пустой краб
             PreviewImage.Visibility = Visibility.Collapsed;
-            CenterIcon.Source = (DrawingImage)FindResource("SmilyYCIcon");
-            CenterIcon.Width = 64;
-            CenterIcon.Height = 64;
-            CenterIcon.Visibility = Visibility.Visible;
 
-            // Тексты
+            CenterIconContainer.Visibility = Visibility.Visible;
+            SmileyContainer.Visibility = Visibility.Visible;
+            ErrorContainer.Visibility = Visibility.Collapsed;
+            LoadingIcon.Visibility = Visibility.Collapsed;
+
+            SmileyNormal.BeginAnimation(UIElement.OpacityProperty, null);
+            SmileyHover.BeginAnimation(UIElement.OpacityProperty, null);
+
+            SmileyNormal.Opacity = 1;
+            SmileyHover.Opacity = 0;
+
             TitleTextBlock.Text = "Начните поиск YouTube видео";
             AuthorTextBlock.Text = "Вставьте ссылку на видео в текстовое поле";
-            AuthorTextBlock.Foreground = Brushes.White; // Делаем белым для акцента
+            AuthorTextBlock.Foreground = Brushes.White;
             DurationTextBlock.Text = "также можно скачать аудио и обложку";
             DurationTextBlock.Foreground = Brushes.Gray;
 
             RightDownloadPanel.Visibility = Visibility.Collapsed;
         }
 
+
+
         private void ShowLoadingState()
         {
-            // Фон темный
             AnimateBackground((Color)ColorConverter.ConvertFromString("#0A0A0A"));
 
-            // Прячем картинку, показываем спиннер
             PreviewImage.Visibility = Visibility.Collapsed;
-            CenterIcon.Source = (DrawingImage)FindResource("LoadingIcon");
-            CenterIcon.Width = 32;
-            CenterIcon.Height = 32;
-            CenterIcon.Visibility = Visibility.Visible;
+
+            CenterIconContainer.Visibility = Visibility.Visible;
+            SmileyContainer.Visibility = Visibility.Collapsed;
+            ErrorContainer.Visibility = Visibility.Collapsed;
+            LoadingIcon.Visibility = Visibility.Visible;
 
             StartSpinner();
 
-            // Тексты
             TitleTextBlock.Text = "Загрузка...";
             AuthorTextBlock.Text = "...";
             AuthorTextBlock.Foreground = Brushes.Gray;
@@ -163,50 +157,23 @@ namespace YoutubeVideoGrabber
             RightDownloadPanel.Visibility = Visibility.Collapsed;
         }
 
-
-
-    private void StartSpinner()
-        {
-            // Создаем трансформацию вращения
-            var rotateTransform = new RotateTransform();
-            CenterIcon.RenderTransform = rotateTransform;
-
-            // Создаем анимацию: от 0 до 360 градусов за 1 секунду, бесконечно
-            var animation = new DoubleAnimation
-            {
-                From = 0,
-                To = -360,
-                Duration = TimeSpan.FromSeconds(2),
-                RepeatBehavior = RepeatBehavior.Forever
-            };
-
-            // Запускаем анимацию
-            rotateTransform.BeginAnimation(RotateTransform.AngleProperty, animation);
-        }
-
-    private void StopSpinner()
-    {
-        // Останавливаем анимацию и сбрасываем трансформацию
-        if (CenterIcon.RenderTransform is RotateTransform rotateTransform)
-        {
-            rotateTransform.BeginAnimation(RotateTransform.AngleProperty, null);
-        }
-
-        // Сбрасываем трансформацию в исходное состояние, чтобы следующие иконки не были повернуты
-        CenterIcon.RenderTransform = Transform.Identity;
-    }
-
-    private void ShowErrorState(string errorMessage = "Ошибка загрузки")
+        private void ShowErrorState(string errorMessage = "Ошибка загрузки")
         {
             AnimateBackground((Color)ColorConverter.ConvertFromString("#313131"));
-
             StopSpinner();
 
             PreviewImage.Visibility = Visibility.Collapsed;
-            CenterIcon.Source = (DrawingImage)FindResource("ErrorYCIcon");
-            CenterIcon.Width = 64;
-            CenterIcon.Height = 64;
-            CenterIcon.Visibility = Visibility.Visible;
+
+            CenterIconContainer.Visibility = Visibility.Visible;
+            SmileyContainer.Visibility = Visibility.Collapsed;
+            ErrorContainer.Visibility = Visibility.Visible;
+            LoadingIcon.Visibility = Visibility.Collapsed;
+
+            ErrorNormal.BeginAnimation(UIElement.OpacityProperty, null);
+            ErrorHover.BeginAnimation(UIElement.OpacityProperty, null);
+
+            ErrorNormal.Opacity = 1;
+            ErrorHover.Opacity = 0;
 
             TitleTextBlock.Text = errorMessage;
             AuthorTextBlock.Text = "";
@@ -215,18 +182,42 @@ namespace YoutubeVideoGrabber
             RightDownloadPanel.Visibility = Visibility.Collapsed;
         }
 
+        private void StartSpinner()
+        {
+            var rotateTransform = new RotateTransform();
+            LoadingIcon.RenderTransform = rotateTransform;
+
+            var animation = new DoubleAnimation
+            {
+                From = 0,
+                To = -360,
+                Duration = TimeSpan.FromSeconds(2),
+                RepeatBehavior = RepeatBehavior.Forever
+            };
+
+            rotateTransform.BeginAnimation(RotateTransform.AngleProperty, animation);
+        }
+
+        private void StopSpinner()
+        {
+            if (LoadingIcon.RenderTransform is RotateTransform rotateTransform)
+            {
+                rotateTransform.BeginAnimation(RotateTransform.AngleProperty, null);
+            }
+
+            LoadingIcon.RenderTransform = Transform.Identity;
+        }
+
         private void ShowLoadedState()
         {
-
             if (_currentVideoData == null) return;
 
-            // Фон стандартный
             AnimateBackground((Color)ColorConverter.ConvertFromString("#313131"));
 
             StopSpinner();
 
-            // Скрываем SVG-графику, показываем картинку
-            CenterIcon.Visibility = Visibility.Collapsed;
+            CenterIconContainer.Visibility = Visibility.Collapsed;
+
             if (!string.IsNullOrEmpty(_currentVideoData.Thumbnail))
             {
                 try
@@ -236,8 +227,12 @@ namespace YoutubeVideoGrabber
                     bmp.UriSource = new Uri(_currentVideoData.Thumbnail);
                     bmp.CacheOption = BitmapCacheOption.OnLoad;
                     bmp.EndInit();
+
                     PreviewImage.Source = bmp;
                     PreviewImage.Visibility = Visibility.Visible;
+
+                    PreviewImage.BeginAnimation(UIElement.OpacityProperty, null);
+                    PreviewImage.Opacity = 0;
 
                     var fadeIn = new DoubleAnimation
                     {
@@ -249,25 +244,8 @@ namespace YoutubeVideoGrabber
 
                     PreviewImage.BeginAnimation(UIElement.OpacityProperty, fadeIn);
                 }
-                catch { /* Игнорируем ошибки картинки */ }
+                catch { }
             }
-
-            // Тексты
-            TitleTextBlock.Text = _currentVideoData.Title;
-            AuthorTextBlock.Text = _currentVideoData.Uploader;
-            AuthorTextBlock.Foreground = Brushes.Gray;
-            DurationTextBlock.Text = TimeSpan.FromSeconds(_currentVideoData.Duration ?? 0).ToString(@"hh\:mm\:ss");
-            DurationTextBlock.Foreground = Brushes.Gray;
-
-            VideoIcon.Source = (DrawingImage)FindResource("videoIcon");
-            AudioIcon.Source = (DrawingImage)FindResource("audioIcon");
-            ThumbIcon.Source = (DrawingImage)FindResource("thumbIcon");
-            TranIcon.Source = (DrawingImage)FindResource("tranIcon");
-            SubIcon.Source = (DrawingImage)FindResource("subIcon");
-
-            // Показываем настройки
-            RightDownloadPanel.Visibility = Visibility.Visible;
-            PopulateFormats();
         }
 
         private void ResetDownloadUI()
@@ -1338,6 +1316,46 @@ namespace YoutubeVideoGrabber
             LogoSquash.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.0, durationUp) { EasingFunction = easeBack });
             LogoSquash.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1.0, durationUp) { EasingFunction = easeBack });
             LogoTilt.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, durationUp) { EasingFunction = easeBack });
+        }
+
+        private void FadeTo(UIElement element, double targetOpacity)
+        {
+            var anim = new DoubleAnimation
+            {
+                To = targetOpacity,
+                Duration = TimeSpan.FromMilliseconds(100),
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut },
+                FillBehavior = FillBehavior.HoldEnd
+            };
+            element.BeginAnimation(UIElement.OpacityProperty, anim);
+        }
+
+        private void CenterIconContainer_MouseEnter(object sender, MouseEventArgs e)
+        {
+            if (SmileyContainer.Visibility == Visibility.Visible)
+            {
+                FadeTo(SmileyNormal, 0);
+                FadeTo(SmileyHover, 1);
+            }
+            else if (ErrorContainer.Visibility == Visibility.Visible)
+            {
+                FadeTo(ErrorNormal, 0);
+                FadeTo(ErrorHover, 1);
+            }
+        }
+
+        private void CenterIconContainer_MouseLeave(object sender, MouseEventArgs e)
+        {
+            if (SmileyContainer.Visibility == Visibility.Visible)
+            {
+                FadeTo(SmileyNormal, 1);
+                FadeTo(SmileyHover, 0);
+            }
+            else if (ErrorContainer.Visibility == Visibility.Visible)
+            {
+                FadeTo(ErrorNormal, 1);
+                FadeTo(ErrorHover, 0);
+            }
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)
