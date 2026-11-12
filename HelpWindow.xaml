@@ -10,6 +10,52 @@
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
 
     <Window.Resources>
+        <Style x:Key="BackButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BgBorder" Background="#313131" CornerRadius="20">
+
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup Name="CommonStates">
+
+                                    <VisualState Name="Normal">
+                                        <Storyboard>
+                                            <ColorAnimation Storyboard.TargetName="BgBorder" 
+                                                        Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" 
+                                                        To="#2D2D30" Duration="0:0:0.2"/>
+                                        </Storyboard>
+                                    </VisualState>
+
+                                    <VisualState Name="MouseOver">
+                                        <Storyboard>
+                                            <ColorAnimation Storyboard.TargetName="BgBorder" 
+                                                        Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" 
+                                                        To="#3E3E42" Duration="0:0:0.2"/>
+                                        </Storyboard>
+                                    </VisualState>
+
+                                    <VisualState Name="Pressed">
+                                        <Storyboard>
+                                            <ColorAnimation Storyboard.TargetName="BgBorder" 
+                                                        Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" 
+                                                        To="#555555" Duration="0:0:0.1"/>
+                                        </Storyboard>
+                                    </VisualState>
+
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- ВАША ИКОНКА КРАБА -->
         <DrawingImage x:Key="CrabImage">
             <DrawingImage.Drawing>
@@ -119,6 +165,7 @@
                     FontWeight="Bold"
                     BorderThickness="0"
                     Cursor="Hand"
+                    Style="{StaticResource BackButtonStyle}"
                     Click="CloseButton_Click">
                 <Button.Resources>
                     <Style TargetType="Border">
