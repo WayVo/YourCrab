@@ -230,7 +230,24 @@
             </Setter>
         </Style>
 
-        <!-- 1. Графика для начального состояния (Грустный краб) -->
+        <DrawingImage x:Key="CrabNormal">
+            <DrawingImage.Drawing>
+                <DrawingGroup ClipGeometry="M0,0 V32 H32 V0 H0 Z">
+                    <GeometryDrawing Brush="#FFDB504A" Geometry="F1 M32,32z M0,0z M31.2363,12.0361L16.1514,27.1211 1.06641,12.0361 8.5332,4.56934 8.5332,11.8848 11.6572,11.8848 8.45801,15.084 16,22.627 23.543,15.084 20.3438,11.8848 23.4668,11.8848 23.4668,4.2666 31.2363,12.0361z M22.0342,15.084L16,21.1182 9.96582,15.084 16,9.05078 22.0342,15.084z" />
+                </DrawingGroup>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+
+        <DrawingImage x:Key="CrabOpenEyes">
+            <DrawingImage.Drawing>
+                <DrawingGroup ClipGeometry="M0,0 V32 H32 V0 H0 Z">
+                    <GeometryDrawing Brush="#FFDB504A" Geometry="F1 M32,32z M0,0z M31.2363,12.0361L16.1514,27.1211 1.06641,12.0361 8.5332,4.56934 8.5332,11.8848 11.6572,11.8848 8.45801,15.084 16,22.627 23.543,15.084 20.3438,11.8848 23.4668,11.8848 23.4668,4.2666 31.2363,12.0361z M22.0342,15.084L16,21.1182 9.96582,15.084 16,9.05078 22.0342,15.084z" />
+                    <GeometryDrawing Brush="#FFD9D9D9" Geometry="F1 M32,32z M0,0z M17.0667,14.5511L18.6667,13.1654 18.6667,15.9367 17.0667,14.5511z" />
+                    <GeometryDrawing Brush="#FFD9D9D9" Geometry="F1 M32,32z M0,0z M14.9333,14.551L13.3333,15.9367 13.3333,13.1654 14.9333,14.551z" />
+                </DrawingGroup>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+
         <DrawingImage x:Key="SmilyYCIcon">
             <DrawingImage.Drawing>
                 <DrawingGroup ClipGeometry="M0,0 V64 H64 V0 H0 Z">
@@ -463,10 +480,39 @@
 
             <!-- 1. ЛОГОТИП -->
             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,30,0" Height="32">
-                <!-- Вставьте ваш SVG-путь для логотипа в Data="" -->
-                <Path Data="M31.2363 12.0361L16.1514 27.1211L1.06641 12.0361L8.5332 4.56934V11.8848H11.6572L8.45801 15.084L16 22.627L23.543 15.084L20.3438 11.8848H23.4668V4.2666L31.2363 12.0361ZM22.0342 15.084L16 21.1182L9.96582 15.084L16 9.05078L22.0342 15.084Z"
-              Fill="#DB504A" Width="32" Height="32" 
-              Stretch="Uniform" Margin="0,0,10,0"/>
+                <Button x:Name="LogoButton" 
+            Background="Transparent" 
+            BorderThickness="0" 
+            Cursor="Hand" 
+            Margin="0,0,5,0"
+            PreviewMouseLeftButtonDown="LogoButton_MouseDown"
+            PreviewMouseLeftButtonUp="LogoButton_MouseUp"
+            MouseLeave="LogoButton_MouseUp">
+
+                    <Image x:Name="LogoImage" 
+               Width="32" Height="32" 
+               RenderTransformOrigin="0.5,0.5">
+
+                        <Image.Style>
+                            <Style TargetType="Image">
+                                <Setter Property="Source" Value="{StaticResource CrabNormal}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPressed, RelativeSource={RelativeSource AncestorType=Button}}" Value="True">
+                                        <Setter Property="Source" Value="{StaticResource CrabOpenEyes}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Image.Style>
+
+                        <Image.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform x:Name="LogoSquash" ScaleX="1" ScaleY="1"/>
+                                <RotateTransform x:Name="LogoTilt" Angle="0"/>
+                            </TransformGroup>
+                        </Image.RenderTransform>
+
+                    </Image>
+                </Button>
 
                 <TextBlock Text="YourCrab" FontSize="24" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
             </StackPanel>

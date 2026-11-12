@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
@@ -24,11 +25,9 @@ namespace YoutubeVideoGrabber
         private readonly YoutubeDL _ytdl;
         private VideoData? _currentVideoData;
 
-        // Списки для каскадирования
         private List<QualityOption> _allVideoQualities = new();
         private List<AudioTrackOption> _allAudioTracks = new();
 
-        // Управление скачиванием
         private CancellationTokenSource? _cts;
         private bool _isDownloading = false;
 
@@ -1319,7 +1318,29 @@ namespace YoutubeVideoGrabber
                 }
             }
 
-    private void Button_Click(object sender, RoutedEventArgs e)
+        private void LogoButton_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            Random rnd = new Random();
+            double randomAngle = rnd.Next(-10, 11);
+
+            var durationDown = TimeSpan.FromMilliseconds(50);
+
+            LogoSquash.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.8, durationDown));
+            LogoSquash.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.7, durationDown));
+            LogoTilt.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(randomAngle, durationDown));
+        }
+
+        private void LogoButton_MouseUp(object sender, MouseEventArgs e)
+        {
+            var durationUp = TimeSpan.FromMilliseconds(200);
+            var easeBack = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.3 };
+
+            LogoSquash.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.0, durationUp) { EasingFunction = easeBack });
+            LogoSquash.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1.0, durationUp) { EasingFunction = easeBack });
+            LogoTilt.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, durationUp) { EasingFunction = easeBack });
+        }
+
+        private void Button_Click(object sender, RoutedEventArgs e)
         {
 
         }
