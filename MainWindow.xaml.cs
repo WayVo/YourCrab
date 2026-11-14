@@ -450,65 +450,48 @@ namespace YoutubeVideoGrabber
                 ThumbQualityCombo.SelectedIndex = 0; // Лучшее разрешение по умолчанию
             }
 
-            // --- НАСТРОЙКА ТРАНСКРИПЦИИ ---
+            // ==========================================
+            // НАСТРОЙКА ТРАНСКРИПЦИИ
+            // ==========================================
 
-            // 1. Форматы файлов
             TranFormatCombo.ItemsSource = new List<string> { "TXT", "MD", "DOCX", "PDF" };
-            TranFormatCombo.SelectedIndex = 0; // TXT по умолчанию
+            TranFormatCombo.SelectedIndex = 0;
 
-            // 2. Языки субтитров (ищем в ручных и автоматических субтитрах)
-            var availableLangs = new List<AudioTrackOption>();
-            if (_currentVideoData.Subtitles != null)
-            {
-                foreach (var sub in _currentVideoData.Subtitles)
-                    availableLangs.Add(new AudioTrackOption { LanguageCode = sub.Key, DisplayName = sub.Key.ToUpper() });
-            }
-            if (_currentVideoData.AutomaticCaptions != null)
-            {
-                foreach (var sub in _currentVideoData.AutomaticCaptions)
-                {
-                    if (!availableLangs.Any(x => x.LanguageCode == sub.Key)) // Чтобы не дублировать
-                        availableLangs.Add(new AudioTrackOption { LanguageCode = sub.Key, DisplayName = $"{sub.Key.ToUpper()} (Авто)" });
-                }
-            }
+            string mainLang = _currentVideoData.Formats
+                .Where(f => f.AudioCodec != "none" && !string.IsNullOrEmpty(f.Language))
+                .Select(f => f.Language)
+                .FirstOrDefault() ?? "en";
 
-            TranLanguageCombo.ItemsSource = availableLangs;
-            if (availableLangs.Any())
-            {
-                // Ищем оригинальный язык (обычно это первый в списке или совпадает с языком видео)
-                var origLang = availableLangs.FirstOrDefault(x => x.LanguageCode == "en" || x.LanguageCode == "ru") ?? availableLangs.First();
-                TranLanguageCombo.SelectedItem = origLang;
-            }
-
-            // --- НАСТРОЙКА СУБТИТРОВ ---
-
-            // 1. Форматы субтитров
-            SubFormatCombo.ItemsSource = new List<string> { "SRT", "VTT", "ASS", "LRC" };
-            SubFormatCombo.SelectedIndex = 0; // SRT по умолчанию
-
-            // 2. Языки субтитров (используем ту же логику сбора, что и для транскрипции)
             var subtitleLangs = new List<AudioTrackOption>();
+
             if (_currentVideoData.Subtitles != null)
             {
                 foreach (var sub in _currentVideoData.Subtitles)
-                    subtitleLangs.Add(new AudioTrackOption { LanguageCode = sub.Key, DisplayName = sub.Key.ToUpper() });
-            }
-            if (_currentVideoData.AutomaticCaptions != null)
-            {
-                foreach (var sub in _currentVideoData.AutomaticCaptions)
                 {
-                    if (!subtitleLangs.Any(x => x.LanguageCode == sub.Key))
-                        subtitleLangs.Add(new AudioTrackOption { LanguageCode = sub.Key, DisplayName = $"{sub.Key.ToUpper()} (Авто)" });
+                    subtitleLangs.Add(new AudioTrackOption { LanguageCode = sub.Key, DisplayName = sub.Key.ToUpper() });
                 }
             }
+
+            if (_currentVideoData.AutomaticCaptions != null && _currentVideoData.AutomaticCaptions.ContainsKey(mainLang))
+            {
+                if (!subtitleLangs.Any(x => x.LanguageCode == mainLang))
+                {
+                    subtitleLangs.Add(new AudioTrackOption { LanguageCode = mainLang, DisplayName = $"{mainLang.ToUpper()} (Авто)" });
+                }
+            }
+
+            TranLanguageCombo.ItemsSource = subtitleLangs;
+            if (subtitleLangs.Any()) TranLanguageCombo.SelectedIndex = 0;
+
+            // ==========================================
+            // НАСТРОЙКА СУБТИТРОВ
+            // ==========================================
+
+            SubFormatCombo.ItemsSource = new List<string> { "SRT", "VTT", "ASS", "LRC" };
+            SubFormatCombo.SelectedIndex = 0;
 
             SubLanguageCombo.ItemsSource = subtitleLangs;
-            if (subtitleLangs.Any())
-            {
-                // Ищем оригинальный язык или ставим первый доступный
-                var origSubLang = subtitleLangs.FirstOrDefault(x => x.LanguageCode == "en" || x.LanguageCode == "ru") ?? subtitleLangs.First();
-                SubLanguageCombo.SelectedItem = origSubLang;
-            }
+            if (subtitleLangs.Any()) SubLanguageCombo.SelectedIndex = 0;
         }
 
         private void VideoFormatCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -775,7 +758,7 @@ namespace YoutubeVideoGrabber
         {
             if (!(TranLanguageCombo.SelectedItem is AudioTrackOption selectedLang)) return;
 
-            string selectedFormat = TranFormatCombo.SelectedItem as string ?? "SRT";
+            string selectedFormat = SubFormatCombo.SelectedItem as string ?? "SRT";
             string safeTitle = SanitizeFileName(_currentVideoData?.Title ?? "subtitles");
 
             var saveFileDialog = new Microsoft.Win32.SaveFileDialog
