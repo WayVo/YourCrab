@@ -382,35 +382,44 @@ namespace YoutubeVideoGrabber
         {
             if (_currentVideoData == null) return;
 
-            // 1. Все доступные форматы видео (уникальные расширения)
+            bool hasVideo = _currentVideoData.Formats.Any(f => f.VideoCodec != "none");
+            VideoRow.Visibility = hasVideo ? Visibility.Visible : Visibility.Collapsed;
+
+            bool hasAudio = _currentVideoData.Formats.Any(f => f.AudioCodec != "none");
+            AudioRow.Visibility = hasAudio ? Visibility.Visible : Visibility.Collapsed;
+
+            bool hasThumb = _currentVideoData.Thumbnails != null && _currentVideoData.Thumbnails.Any();
+            ThumbRow.Visibility = hasThumb ? Visibility.Visible : Visibility.Collapsed;
+
+            bool hasSubs = (_currentVideoData.Subtitles != null && _currentVideoData.Subtitles.Any()) ||
+                           (_currentVideoData.AutomaticCaptions != null && _currentVideoData.AutomaticCaptions.Any());
+
+            TranRow.Visibility = hasSubs ? Visibility.Visible : Visibility.Collapsed;
+            SubRow.Visibility = hasSubs ? Visibility.Visible : Visibility.Collapsed;
+
             var uniqueExtensions = _currentVideoData.Formats
                 .Where(f => f.VideoCodec != "none")
                 .Select(f => f.Extension)
                 .Distinct()
                 .ToList();
 
-            // Сортируем так, чтобы mp4 был первым (по умолчанию)
             uniqueExtensions = uniqueExtensions.OrderByDescending(ext => ext == "mp4").ToList();
 
             VideoFormatCombo.ItemsSource = uniqueExtensions;
 
-            // Выбираем первый (mp4), это вызовет событие SelectionChanged
             if (uniqueExtensions.Any())
             {
                 VideoFormatCombo.SelectedIndex = 0;
                 VideoFormatCombo_SelectionChanged(null, null);
             }
 
-            // 1. Форматы аудио (всегда ставим MP3 первым)
             var audioFormats = new List<string> { "MP3" };
 
-            // Берем ТОЛЬКО аудиопотоки. Проверяем, что видеокодека нет вообще.
             var nativeFormats = _currentVideoData.Formats
                 .Where(f => f.AudioCodec != "none" &&
                            (f.VideoCodec == "none" || string.IsNullOrEmpty(f.VideoCodec)))
                 .Select(f =>
                 {
-                    // Если расширение mp4, но это аудио — для пользователя это M4A
                     string ext = f.Extension.ToUpper();
                     if (ext == "MP4") ext = "M4A";
                     return ext;
@@ -420,17 +429,15 @@ namespace YoutubeVideoGrabber
 
             audioFormats.AddRange(nativeFormats);
             AudioFormatCombo.ItemsSource = audioFormats;
-            AudioFormatCombo.SelectedIndex = 0; // MP3 по умолчанию
+            AudioFormatCombo.SelectedIndex = 0;
 
             AudioFormatCombo_SelectionChanged(null, null);
 
             // --- НАСТРОЙКА ОБЛОЖКИ ---
 
-            // 1. Форматы обложки (YouTube отдает JPG и WebP, но мы дадим выбор)
             ThumbFormatCombo.ItemsSource = new List<string> { "JPG", "PNG" };
-            ThumbFormatCombo.SelectedIndex = 0; // По умолчанию JPG
+            ThumbFormatCombo.SelectedIndex = 0;
 
-            // 2. Разрешения (берем из метаданных, убираем дубликаты и сортируем от лучшего к худшему)
             if (_currentVideoData.Thumbnails != null && _currentVideoData.Thumbnails.Any())
             {
                 var thumbnails = _currentVideoData.Thumbnails
@@ -447,7 +454,7 @@ namespace YoutubeVideoGrabber
                     .ToList();
 
                 ThumbQualityCombo.ItemsSource = thumbnails;
-                ThumbQualityCombo.SelectedIndex = 0; // Лучшее разрешение по умолчанию
+                ThumbQualityCombo.SelectedIndex = 0;
             }
 
             // ==========================================
