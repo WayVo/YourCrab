@@ -656,6 +656,10 @@ namespace YoutubeVideoGrabber
         // ==========================================
         private async void DownloadVideoButton_Click(object sender, RoutedEventArgs e)
         {
+            var btn = (Button)sender;
+
+            if (TryCancelDownload(btn)) return;
+
             if (!(VideoQualityCombo.SelectedItem is QualityOption selectedQuality)) return;
 
             var selectedAudio = VideoAudioTrackCombo.SelectedItem as AudioTrackOption;
@@ -686,6 +690,10 @@ namespace YoutubeVideoGrabber
 
         private async void DownloadAudioButton_Click(object sender, RoutedEventArgs e)
         {
+            var btn = (Button)sender;
+
+            if (TryCancelDownload(btn)) return;
+
             if (!(AudioQualityCombo.SelectedItem is QualityOption selectedQuality)) return;
 
             var selectedTrack = AudioTrackCombo.SelectedItem as AudioTrackOption;
@@ -722,6 +730,10 @@ namespace YoutubeVideoGrabber
 
         private async void DownloadThumbButton_Click(object sender, RoutedEventArgs e)
         {
+            var btn = (Button)sender;
+
+            if (TryCancelDownload(btn)) return;
+
             if (!(ThumbQualityCombo.SelectedItem is ThumbnailOption selectedThumb)) return;
 
             string selectedFormat = ThumbFormatCombo.SelectedItem as string ?? "JPG";
@@ -743,6 +755,10 @@ namespace YoutubeVideoGrabber
 
         private async void DownloadTranButton_Click(object sender, RoutedEventArgs e)
         {
+            var btn = (Button)sender;
+
+            if (TryCancelDownload(btn)) return;
+
             if (!(TranLanguageCombo.SelectedItem is AudioTrackOption selectedLang)) return;
 
             string selectedFormat = TranFormatCombo.SelectedItem as string ?? "TXT";
@@ -763,6 +779,10 @@ namespace YoutubeVideoGrabber
 
         private async void DownloadSubButton_Click(object sender, RoutedEventArgs e)
         {
+            var btn = (Button)sender;
+
+            if (TryCancelDownload(btn)) return;
+
             if (!(TranLanguageCombo.SelectedItem is AudioTrackOption selectedLang)) return;
 
             string selectedFormat = SubFormatCombo.SelectedItem as string ?? "SRT";
@@ -779,6 +799,16 @@ namespace YoutubeVideoGrabber
 
             await DownloadSubsOrTranscriptAsync(selectedLang.LanguageCode, selectedFormat,
                 saveFileDialog.FileName, SubProgressBar, SubProgressText, (Button)sender, isTranscript: false, selectedLang);
+        }
+
+        private bool TryCancelDownload(Button btn)
+        {
+            if (_activeDownloads.TryGetValue(btn, out var existingCts))
+            {
+                existingCts.Cancel();
+                return true;
+            }
+            return false;
         }
 
         private string ConvertSubtitleToTxt(string content)
