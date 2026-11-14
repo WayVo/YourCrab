@@ -3,7 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="YourCrab" Height="450" Width="700"
         Background="#191308" Foreground="White"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        Loaded="MainWindow_Loaded">
 
     <Window.Resources>
         <!-- 1. Стиль для выпадающих элементов списка -->
@@ -589,7 +590,7 @@
 
                     <!-- Кнопка поиска -->
                     <Button Grid.Column="1" Click="GetInfoButton_Click" 
-                    Background="#313131" BorderThickness="0" Cursor="Hand" Height="40" Margin="0" VerticalAlignment="Center">
+                    IsDefault="True" Background="#313131" BorderThickness="0" Cursor="Hand" Height="40" Margin="0" VerticalAlignment="Center">
                         <Button.Resources>
                             <!-- Переопределяем шаблон только для этой кнопки -->
                             <Style TargetType="Button">

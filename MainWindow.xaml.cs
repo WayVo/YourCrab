@@ -46,6 +46,11 @@ namespace YoutubeVideoGrabber
             ShowEmptyState();
         }
 
+        private void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            UrlTextBox.Focus();
+        }
+
         // ==========================================
         // ПОИСК ИНФОРМАЦИИ
         // ==========================================
@@ -111,6 +116,8 @@ namespace YoutubeVideoGrabber
             AnimateBackground((Color)ColorConverter.ConvertFromString("#313131"));
             StopSpinner();
 
+            PreviewImage.BeginAnimation(UIElement.OpacityProperty, null); // Сброс анимации
+            PreviewImage.Opacity = 0;
             PreviewImage.Visibility = Visibility.Collapsed;
 
             CenterIconContainer.Visibility = Visibility.Visible;
@@ -120,7 +127,6 @@ namespace YoutubeVideoGrabber
 
             SmileyNormal.BeginAnimation(UIElement.OpacityProperty, null);
             SmileyHover.BeginAnimation(UIElement.OpacityProperty, null);
-
             SmileyNormal.Opacity = 1;
             SmileyHover.Opacity = 0;
 
@@ -139,6 +145,8 @@ namespace YoutubeVideoGrabber
         {
             AnimateBackground((Color)ColorConverter.ConvertFromString("#0A0A0A"));
 
+            PreviewImage.BeginAnimation(UIElement.OpacityProperty, null);
+            PreviewImage.Opacity = 0;
             PreviewImage.Visibility = Visibility.Collapsed;
 
             CenterIconContainer.Visibility = Visibility.Visible;
@@ -162,6 +170,8 @@ namespace YoutubeVideoGrabber
             AnimateBackground((Color)ColorConverter.ConvertFromString("#313131"));
             StopSpinner();
 
+            PreviewImage.BeginAnimation(UIElement.OpacityProperty, null);
+            PreviewImage.Opacity = 0;
             PreviewImage.Visibility = Visibility.Collapsed;
 
             CenterIconContainer.Visibility = Visibility.Visible;
@@ -171,7 +181,6 @@ namespace YoutubeVideoGrabber
 
             ErrorNormal.BeginAnimation(UIElement.OpacityProperty, null);
             ErrorHover.BeginAnimation(UIElement.OpacityProperty, null);
-
             ErrorNormal.Opacity = 1;
             ErrorHover.Opacity = 0;
 
@@ -213,7 +222,6 @@ namespace YoutubeVideoGrabber
             if (_currentVideoData == null) return;
 
             AnimateBackground((Color)ColorConverter.ConvertFromString("#313131"));
-
             StopSpinner();
 
             CenterIconContainer.Visibility = Visibility.Collapsed;
@@ -246,6 +254,15 @@ namespace YoutubeVideoGrabber
                 }
                 catch { }
             }
+
+            TitleTextBlock.Text = _currentVideoData.Title;
+            AuthorTextBlock.Text = _currentVideoData.Uploader;
+            AuthorTextBlock.Foreground = Brushes.Gray;
+            DurationTextBlock.Text = TimeSpan.FromSeconds(_currentVideoData.Duration ?? 0).ToString(@"hh\:mm\:ss");
+            DurationTextBlock.Foreground = Brushes.Gray;
+
+            RightDownloadPanel.Visibility = Visibility.Visible;
+            PopulateFormats();
         }
 
         private void ResetDownloadUI()
