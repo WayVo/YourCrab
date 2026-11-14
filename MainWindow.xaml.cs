@@ -28,8 +28,7 @@ namespace YoutubeVideoGrabber
         private List<QualityOption> _allVideoQualities = new();
         private List<AudioTrackOption> _allAudioTracks = new();
 
-        private CancellationTokenSource? _cts;
-        private bool _isDownloading = false;
+        private readonly Dictionary<Button, CancellationTokenSource> _activeDownloads = new();
 
         public MainWindow()
         {
@@ -49,6 +48,15 @@ namespace YoutubeVideoGrabber
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             UrlTextBox.Focus();
+        }
+
+        private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            // Отменяем все активные загрузки
+            foreach (var cts in _activeDownloads.Values)
+            {
+                cts.Cancel();
+            }
         }
 
         // ==========================================
@@ -267,21 +275,31 @@ namespace YoutubeVideoGrabber
 
         private void ResetDownloadUI()
         {
-            // На всякий случай сбрасываем флаг, если загрузка зависла
-            _isDownloading = false;
-            _cts?.Dispose();
-            _cts = null;
+            // 1. ОТМЕНЯЕМ ВСЕ АКТИВНЫЕ ЗАГРУЗКИ
+            foreach (var cts in _activeDownloads.Values)
+            {
+                cts.Cancel();
+            }
+            _activeDownloads.Clear(); // Очищаем словарь
 
-            // Очищаем ComboBox'ы видео
+            // 2. ОЧИЩАЕМ ВСЕ COMBOBOX'Ы
             VideoFormatCombo.ItemsSource = null;
             VideoQualityCombo.ItemsSource = null;
             VideoAudioTrackCombo.ItemsSource = null;
 
-            // Очищаем ComboBox'ы аудио
+            AudioFormatCombo.ItemsSource = null;
             AudioQualityCombo.ItemsSource = null;
             AudioTrackCombo.ItemsSource = null;
 
-            // Сбрасываем все прогресс-бары и текст
+            ThumbFormatCombo.ItemsSource = null;
+            ThumbQualityCombo.ItemsSource = null;
+
+            TranFormatCombo.ItemsSource = null;
+            TranLanguageCombo.ItemsSource = null;
+
+            SubFormatCombo.ItemsSource = null;
+            SubLanguageCombo.ItemsSource = null;
+
             ResetProgressBar(VideoProgressBar, VideoProgressText);
             ResetProgressBar(AudioProgressBar, AudioProgressText);
             ResetProgressBar(ThumbProgressBar, ThumbProgressText);
@@ -294,10 +312,9 @@ namespace YoutubeVideoGrabber
             UpdateCircularProgress(pBar, pText, 0);
             if (pBar.Template.FindName("ProgressPath", pBar) is System.Windows.Shapes.Path pPath)
             {
-                pPath.Stroke = Brushes.DeepSkyBlue; // Возвращаем стандартный голубой цвет
+                pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#34E5FF"));
             }
         }
-
 
         private void UpdateCircularProgress(ProgressBar pBar, TextBlock pText, double percentage)
         {
@@ -649,48 +666,24 @@ namespace YoutubeVideoGrabber
         // ==========================================
         private async void DownloadVideoButton_Click(object sender, RoutedEventArgs e)
         {
-            if (_isDownloading)
-            {
-                _cts?.Cancel();
-                return;
-            }
-
-            // Получаем выбранные параметры
             if (!(VideoQualityCombo.SelectedItem is QualityOption selectedQuality)) return;
-            var selectedAudio = VideoAudioTrackCombo.SelectedItem as AudioTrackOption;
 
-            string formatString;
-            string audioSuffix;
+            var selectedAudio = VideoAudioTrackCombo.SelectedItem as AudioTrackOption;
+            string formatString = "";
 
             if (selectedAudio != null && selectedAudio.IsNoAudio)
-            {
-                // Скачиваем только видео
                 formatString = selectedQuality.FormatId;
-                audioSuffix = "noaudio";
-            }
             else if (selectedAudio != null && !string.IsNullOrEmpty(selectedAudio.LanguageCode))
-            {
-                // Скачиваем видео + аудио на нужном языке (с откатом на лучшее, если языка нет)
-                formatString = $"{selectedQuality.FormatId}+bestaudio[language^={selectedAudio.LanguageCode}]/bestaudio";
-                audioSuffix = selectedAudio.LanguageCode.ToLower();
-            }
+                formatString = $"{selectedQuality.FormatId}+ba[language^={selectedAudio.LanguageCode}]/ba";
             else
-            {
-                // Дефолтный вариант (видео + лучшее аудио)
-                formatString = $"{selectedQuality.FormatId}+bestaudio/best";
-                audioSuffix = "default";
-            }
+                formatString = $"{selectedQuality.FormatId}+ba/best";
 
-            // === ФОРМИРОВАНИЕ ИМЕНИ ФАЙЛА ===
-            // Берем название видео, чистим его от запрещенных символов
             string safeTitle = SanitizeFileName(_currentVideoData?.Title ?? "video");
-
-            // Собираем финальное имя: Название_1080p_en.mp4
-            string defaultFileName = $"{safeTitle}_{selectedQuality.Height}p_{audioSuffix}.mp4";
+            string defaultFileName = $"{safeTitle}_{selectedQuality.DisplayName}.mp4";
 
             var saveFileDialog = new Microsoft.Win32.SaveFileDialog
             {
-                FileName = defaultFileName, // Подставляем наше красивое имя
+                FileName = defaultFileName,
                 DefaultExt = ".mp4",
                 Filter = "MP4 Video|*.mp4|All Files|*.*"
             };
@@ -701,42 +694,31 @@ namespace YoutubeVideoGrabber
                 VideoProgressBar, VideoProgressText, (Button)sender, extractAudio: false);
         }
 
-
         private async void DownloadAudioButton_Click(object sender, RoutedEventArgs e)
         {
-            if (_isDownloading) { _cts?.Cancel(); return; }
-
             if (!(AudioQualityCombo.SelectedItem is QualityOption selectedQuality)) return;
+
             var selectedTrack = AudioTrackCombo.SelectedItem as AudioTrackOption;
             string selectedFormat = AudioFormatCombo.SelectedItem as string ?? "MP3";
 
             string formatString = selectedQuality.FormatId;
             if (selectedTrack != null && !string.IsNullOrEmpty(selectedTrack.LanguageCode))
-            {
                 formatString = $"{selectedQuality.FormatId}/bestaudio[language^={selectedTrack.LanguageCode}]/bestaudio";
-            }
 
-            string langSuffix = selectedTrack?.LanguageCode.ToLower() ?? "orig";
             string safeTitle = SanitizeFileName(_currentVideoData?.Title ?? "audio");
-
-            // ПУНКТ 4: Добавляем битрейт в имя файла
-            string bitrateSuffix = selectedQuality.Bitrate.HasValue ? $"{selectedQuality.Bitrate}kbps_" : "";
-
-            string fileExt = selectedFormat == "MP3" ? ".mp3" : $".{selectedFormat.ToLower()}";
-            string defaultFileName = $"{safeTitle}_{bitrateSuffix}{langSuffix}{fileExt}";
+            string ext = selectedFormat == "MP3" ? ".mp3" : $".{selectedFormat.ToLower()}";
+            string defaultFileName = $"{safeTitle}_{selectedQuality.Bitrate}kbps_{selectedTrack?.LanguageCode ?? "orig"}{ext}";
 
             var saveFileDialog = new Microsoft.Win32.SaveFileDialog
             {
                 FileName = defaultFileName,
-                DefaultExt = fileExt,
-                Filter = $"{selectedFormat} Audio|*{fileExt}|All Files|*.*"
+                DefaultExt = ext,
+                Filter = $"{selectedFormat} Audio|*{ext}|All Files|*.*"
             };
 
             if (saveFileDialog.ShowDialog() != true) return;
 
-            // ПУНКТ 2: НЕ задаем Output здесь. Пусть ExecuteDownloadAsync сам разбирается с Temp.
             var customOpts = new OptionSet { Format = formatString };
-
             if (selectedFormat == "MP3")
             {
                 customOpts.ExtractAudio = true;
@@ -745,25 +727,20 @@ namespace YoutubeVideoGrabber
 
             await DownloadMediaAsync(formatString, saveFileDialog.FileName,
                 AudioProgressBar, AudioProgressText, (Button)sender,
-                extractAudio: selectedFormat == "MP3",
-                customOptions: customOpts);
+                extractAudio: selectedFormat == "MP3", customOptions: customOpts);
         }
 
         private async void DownloadThumbButton_Click(object sender, RoutedEventArgs e)
         {
-            if (_isDownloading) { _cts?.Cancel(); return; }
             if (!(ThumbQualityCombo.SelectedItem is ThumbnailOption selectedThumb)) return;
 
             string selectedFormat = ThumbFormatCombo.SelectedItem as string ?? "JPG";
             string ext = selectedFormat == "PNG" ? ".png" : ".jpg";
-
-            // Пункт 4: Добавляем разрешение в название файла
             string safeTitle = SanitizeFileName(_currentVideoData?.Title ?? "thumbnail");
-            string defaultFileName = $"{safeTitle}_{selectedThumb.DisplayName}{ext}";
 
             var saveFileDialog = new Microsoft.Win32.SaveFileDialog
             {
-                FileName = defaultFileName,
+                FileName = $"{safeTitle}_{selectedThumb.DisplayName}{ext}",
                 DefaultExt = ext,
                 Filter = $"{selectedFormat} Image|*{ext}|All Files|*.*"
             };
@@ -774,224 +751,44 @@ namespace YoutubeVideoGrabber
                 ThumbProgressBar, ThumbProgressText, (Button)sender);
         }
 
-
-        private async void DownloadSubButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (_isDownloading)
-            {
-                _cts?.Cancel();
-                return;
-            }
-
-            if (!(SubLanguageCombo.SelectedItem is AudioTrackOption selectedLang)) return;
-
-            string selectedFormat = SubFormatCombo.SelectedItem as string ?? "SRT";
-            string langCode = selectedLang.LanguageCode;
-            string ext = selectedFormat.ToLower();
-
-            string safeTitle = SanitizeFileName(_currentVideoData?.Title ?? "subtitles");
-            string defaultFileName = $"{safeTitle}_{langCode}.{ext}";
-
-            var saveFileDialog = new Microsoft.Win32.SaveFileDialog
-            {
-                FileName = defaultFileName,
-                DefaultExt = $".{ext}",
-                Filter = $"{selectedFormat} Subtitle|*.{ext}|All Files|*.*"
-            };
-
-            if (saveFileDialog.ShowDialog() != true) return;
-
-            string tempDir = Path.Combine(Path.GetTempPath(), "YourCrab_" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(tempDir);
-
-            var btn = (Button)sender;
-            Geometry? originalData = (btn.Content as System.Windows.Shapes.Path)?.Data;
-
-            try
-            {
-                _isDownloading = true;
-                _cts = new CancellationTokenSource();
-
-                // 1. Меняем иконку на отмену
-                if (btn.Content is System.Windows.Shapes.Path pathIcon)
-                    pathIcon.Data = Geometry.Parse("M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM23 13C24.6569 13 26 14.3431 26 16C26 17.6569 24.6569 19 23 19H9C7.34315 19 6 17.6569 6 16C6 14.3431 7.34315 13 9 13H23Z");
-
-                UpdateCircularProgress(SubProgressBar, SubProgressText, 0);
-
-                // 2. Настраиваем yt-dlp на скачивание и конвертацию
-                var opts = new OptionSet
-                {
-                    SkipDownload = true,
-                    WriteSubs = true,
-                    WriteAutoSubs = true,
-                    ConvertSubs = ext, // FFmpeg сконвертирует в нужный формат
-                    Output = Path.Combine(tempDir, "%(id)s.%(ext)s")
-                };
-                opts.AddCustomOption("--sub-langs", langCode);
-
-                // 3. Скачиваем
-                var res = await _ytdl.RunVideoDownload(_currentVideoData!.WebpageUrl,
-                    overrideOptions: opts, ct: _cts.Token);
-
-                // Ищем скачанный файл (yt-dlp сохранит его с нужным расширением)
-                var subtitleFile = Directory.GetFiles(tempDir, $"*.{ext}").FirstOrDefault();
-
-                if (subtitleFile != null)
-                {
-                    string content = await File.ReadAllTextAsync(subtitleFile);
-
-                    // 4. Добавляем информацию о языке в начало файла
-                    // Для SRT и VTT это может быть просто комментарий, плееры его проигнорируют
-                    string header = $"[Language: {selectedLang.DisplayName} ({langCode})]\n\n";
-                    string finalContent = header + content;
-
-                    // Сохраняем финальный файл
-                    await File.WriteAllTextAsync(saveFileDialog.FileName, finalContent, System.Text.Encoding.UTF8);
-
-                    // 5. Успешное завершение
-                    UpdateCircularProgress(SubProgressBar, SubProgressText, 100);
-                    if (SubProgressBar.Template.FindName("ProgressPath", SubProgressBar) is System.Windows.Shapes.Path pPath)
-                        pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#06BA63"));
-                }
-                else
-                {
-                    string errLog = string.Join("\n", res.ErrorOutput ?? Array.Empty<string>());
-                    MessageBox.Show($"Файл субтитров не создан.\nЛог: {errLog}", "Ошибка");
-                    SubProgressText.Text = "Ошибка";
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                // Обработка отмены
-                UpdateCircularProgress(SubProgressBar, SubProgressText, 0);
-                if (SubProgressBar.Template.FindName("ProgressPath", SubProgressBar) is System.Windows.Shapes.Path pPath)
-                    pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#34E5FF"));
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Исключение: {ex.Message}");
-                SubProgressText.Text = "Сбой";
-                if (SubProgressBar.Template.FindName("ProgressPath", SubProgressBar) is System.Windows.Shapes.Path pPath)
-                    pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#DB504A"));
-            }
-            finally
-            {
-                // Возврат в исходное состояние
-                _isDownloading = false;
-                _cts?.Dispose();
-                _cts = null;
-                try { Directory.Delete(tempDir, true); } catch { }
-
-                if (btn.Content is System.Windows.Shapes.Path pathIconReset)
-                    pathIconReset.Data = originalData;
-            }
-        }
-
         private async void DownloadTranButton_Click(object sender, RoutedEventArgs e)
         {
-            if (_isDownloading)
-            {
-                _cts?.Cancel();
-                return;
-            }
-
             if (!(TranLanguageCombo.SelectedItem is AudioTrackOption selectedLang)) return;
 
             string selectedFormat = TranFormatCombo.SelectedItem as string ?? "TXT";
-            string langCode = selectedLang.LanguageCode;
-
             string safeTitle = SanitizeFileName(_currentVideoData?.Title ?? "transcript");
-            string defaultFileName = $"{safeTitle}_{langCode}.{selectedFormat.ToLower()}";
 
             var saveFileDialog = new Microsoft.Win32.SaveFileDialog
             {
-                FileName = defaultFileName,
+                FileName = $"{safeTitle}_{selectedLang.LanguageCode}.{selectedFormat.ToLower()}",
                 DefaultExt = $".{selectedFormat.ToLower()}",
                 Filter = $"{selectedFormat} File|*.{selectedFormat.ToLower()}|All Files|*.*"
             };
 
             if (saveFileDialog.ShowDialog() != true) return;
 
-            string tempDir = Path.Combine(Path.GetTempPath(), "YourCrab_" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(tempDir);
+            await DownloadSubsOrTranscriptAsync(selectedLang.LanguageCode, selectedFormat,
+                saveFileDialog.FileName, TranProgressBar, TranProgressText, (Button)sender, isTranscript: true, selectedLang);
+        }
 
-            // СОХРАНЯЕМ ВИД КНОПКИ ДЛЯ ВОЗВРАТА
-            var btn = (Button)sender;
-            object originalContent = btn.Content;
-            Geometry? originalData = (btn.Content as System.Windows.Shapes.Path)?.Data;
+        private async void DownloadSubButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(TranLanguageCombo.SelectedItem is AudioTrackOption selectedLang)) return;
 
-            try
+            string selectedFormat = TranFormatCombo.SelectedItem as string ?? "SRT";
+            string safeTitle = SanitizeFileName(_currentVideoData?.Title ?? "subtitles");
+
+            var saveFileDialog = new Microsoft.Win32.SaveFileDialog
             {
-                _isDownloading = true;
-                _cts = new CancellationTokenSource();
+                FileName = $"{safeTitle}_{selectedLang.LanguageCode}.{selectedFormat.ToLower()}",
+                DefaultExt = $".{selectedFormat.ToLower()}",
+                Filter = $"{selectedFormat} Subtitle|*.{selectedFormat.ToLower()}|All Files|*.*"
+            };
 
-                // 1. МЕНЯЕМ ИКОНКУ НА ОТМЕНУ
-                if (btn.Content is System.Windows.Shapes.Path pathIcon)
-                    pathIcon.Data = Geometry.Parse("M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM23 13C24.6569 13 26 14.3431 26 16C26 17.6569 24.6569 19 23 19H9C7.34315 19 6 17.6569 6 16C6 14.3431 7.34315 13 9 13H23Z"); // Вставьте ваш SVG отмены
+            if (saveFileDialog.ShowDialog() != true) return;
 
-                UpdateCircularProgress(TranProgressBar, TranProgressText, 0);
-
-                var opts = new OptionSet
-                {
-                    SkipDownload = true,
-                    WriteSubs = true,
-                    WriteAutoSubs = true,
-                    Output = Path.Combine(tempDir, "%(id)s.%(ext)s")
-                };
-                opts.AddCustomOption("--sub-langs", langCode);
-
-                // 2. ПЕРЕДАЕМ ТОКЕН ОТМЕНЫ
-                var res = await _ytdl.RunVideoDownload(_currentVideoData!.WebpageUrl,
-                    overrideOptions: opts, ct: _cts.Token);
-
-                var subtitleFile = Directory.GetFiles(tempDir)
-                    .FirstOrDefault(f => f.EndsWith(".srt") || f.EndsWith(".vtt"));
-
-                if (subtitleFile != null)
-                {
-                    string content = await File.ReadAllTextAsync(subtitleFile);
-                    string cleanText = ConvertSubtitleToTxt(content);
-                    string finalText = $"Язык транскрипции: {selectedLang.DisplayName} ({langCode})\n\n" + cleanText;
-
-                    await SaveTranscriptAsync(finalText, saveFileDialog.FileName, selectedFormat);
-
-                    // 3. УСПЕШНОЕ ЗАВЕРШЕНИЕ
-                    UpdateCircularProgress(TranProgressBar, TranProgressText, 100);
-                    if (TranProgressBar.Template.FindName("ProgressPath", TranProgressBar) is System.Windows.Shapes.Path pPath)
-                        pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#06BA63"));
-                }
-                else
-                {
-                    string errLog = string.Join("\n", res.ErrorOutput ?? Array.Empty<string>());
-                    MessageBox.Show($"Файл субтитров не создан.\nЛог: {errLog}", "Ошибка");
-                    TranProgressText.Text = "Ошибка";
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                // 4. ОБРАБОТКА ОТМЕНЫ
-                UpdateCircularProgress(TranProgressBar, TranProgressText, 0);
-                if (TranProgressBar.Template.FindName("ProgressPath", TranProgressBar) is System.Windows.Shapes.Path pPath)
-                    pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#34E5FF"));
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Исключение: {ex.Message}");
-                TranProgressText.Text = "Сбой";
-                if (TranProgressBar.Template.FindName("ProgressPath", TranProgressBar) is System.Windows.Shapes.Path pPath)
-                    pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#DB504A"));
-            }
-            finally
-            {
-                // 5. ВОЗВРАЩАЕМ ВСЁ В ИСХОДНОЕ СОСТОЯНИЕ
-                _isDownloading = false;
-                _cts?.Dispose();
-                _cts = null;
-                try { Directory.Delete(tempDir, true); } catch { }
-
-                if (btn.Content is System.Windows.Shapes.Path pathIconReset)
-                    pathIconReset.Data = originalData;
-            }
+            await DownloadSubsOrTranscriptAsync(selectedLang.LanguageCode, selectedFormat,
+                saveFileDialog.FileName, SubProgressBar, SubProgressText, (Button)sender, isTranscript: false, selectedLang);
         }
 
         private string ConvertSubtitleToTxt(string content)
@@ -1048,41 +845,45 @@ namespace YoutubeVideoGrabber
         }
 
         private async Task ExecuteWithProgressAsync(
-    Button btn,
-    ProgressBar pBar,
-    TextBlock pText,
-    Func<IProgress<double>, CancellationToken, Task> downloadLogic,
-    string? tempDir = null)
+         Button btn,
+         ProgressBar pBar,
+         TextBlock pText,
+         Func<IProgress<double>, CancellationToken, Task> downloadLogic,
+         string? tempDir = null)
         {
+            if (_activeDownloads.TryGetValue(btn, out var existingCts))
+            {
+                existingCts.Cancel();
+                return;
+            }
+
+            var cts = new CancellationTokenSource();
+            _activeDownloads[btn] = cts;
+
             object originalContent = btn.Content;
             Geometry? originalData = (btn.Content as System.Windows.Shapes.Path)?.Data;
 
             try
             {
-                _isDownloading = true;
-                _cts = new CancellationTokenSource();
-
                 if (btn.Content is System.Windows.Shapes.Path pathIcon)
                     pathIcon.Data = Geometry.Parse("M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM23 13C24.6569 13 26 14.3431 26 16C26 17.6569 24.6569 19 23 19H9C7.34315 19 6 17.6569 6 16C6 14.3431 7.34315 13 9 13H23Z");
 
                 UpdateCircularProgress(pBar, pText, 0);
                 if (pBar.Template.FindName("ProgressPath", pBar) is System.Windows.Shapes.Path pPath)
-                    pPath.Stroke = Brushes.DeepSkyBlue;
+                    pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#34E5FF"));
 
                 double maxPercent = 0;
                 var progress = new Progress<double>(p =>
                 {
-                    if (_cts == null || _cts.IsCancellationRequested) return;
+                    if (cts.IsCancellationRequested) return;
 
                     if (p > maxPercent) maxPercent = p;
                     if (maxPercent > 99) maxPercent = 99;
 
                     UpdateCircularProgress(pBar, pText, maxPercent);
-
-                    if (p == 0 && maxPercent > 90) pText.Text = "Слияние...";
                 });
 
-                await downloadLogic(progress, _cts.Token);
+                await downloadLogic(progress, cts.Token);
 
                 UpdateCircularProgress(pBar, pText, 100);
                 if (pBar.Template.FindName("ProgressPath", pBar) is System.Windows.Shapes.Path successPath)
@@ -1103,13 +904,12 @@ namespace YoutubeVideoGrabber
             }
             finally
             {
-                _isDownloading = false;
-                _cts?.Dispose();
-                _cts = null;
+                _activeDownloads.Remove(btn);
+                cts.Dispose();
 
                 if (btn.Content is System.Windows.Shapes.Path pathIconReset)
                     pathIconReset.Data = originalData;
-               
+
                 if (tempDir != null)
                 {
                     try { if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true); } catch { }
@@ -1120,11 +920,9 @@ namespace YoutubeVideoGrabber
         private async Task DownloadMediaAsync(string formatString, string outputPath,
      ProgressBar pBar, TextBlock pText, Button btn, bool extractAudio, OptionSet? customOptions = null)
         {
-            // Создаем временную папку
             string tempDir = Path.Combine(Path.GetTempPath(), "YourCrab_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(tempDir);
 
-            // Вызываем нашу обертку
             await ExecuteWithProgressAsync(btn, pBar, pText, async (progress, token) =>
             {
                 OptionSet opts = customOptions ?? new OptionSet
@@ -1137,7 +935,6 @@ namespace YoutubeVideoGrabber
                 };
                 opts.Output = Path.Combine(tempDir, "tempfile.%(ext)s");
 
-                // Связываем прогресс yt-dlp с нашим репортером
                 var ytdlProgress = new Progress<DownloadProgress>(p =>
                 {
                     if (p.Progress >= 0) progress.Report(p.Progress * 100);
@@ -1149,7 +946,6 @@ namespace YoutubeVideoGrabber
                 if (!res.Success)
                     throw new Exception(string.Join("\n", res.ErrorOutput ?? Array.Empty<string>()));
 
-                // Переносим файл из Temp туда, куда просил пользователь
                 string targetExt = Path.GetExtension(outputPath);
                 string downloadedFile = Path.Combine(tempDir, "tempfile" + targetExt);
 
@@ -1163,7 +959,7 @@ namespace YoutubeVideoGrabber
                     if (files.Length > 0) File.Move(files[0], outputPath, true);
                     else throw new Exception("Скачанный файл не найден во временной папке.");
                 }
-            }, tempDir); // Передаем tempDir для авто-очистки
+            }, tempDir);
         }
 
         private async Task DownloadImageAsync(string imageUrl, string outputPath, string format,
@@ -1192,7 +988,7 @@ namespace YoutubeVideoGrabber
                 {
                     await File.WriteAllBytesAsync(outputPath, imageBytes, token);
                 }
-            }); // tempDir не передаем
+            });
         }
 
         private async Task DownloadSubsOrTranscriptAsync(string langCode, string selectedFormat,
@@ -1238,7 +1034,6 @@ namespace YoutubeVideoGrabber
             }, tempDir);
         }
 
-        // Вспомогательный метод для безопасного имени файла
         private string SanitizeFileName(string name)
         {
             if (string.IsNullOrWhiteSpace(name)) return "video";

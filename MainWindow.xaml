@@ -4,7 +4,8 @@
         Title="YourCrab" Height="450" Width="700"
         Background="#191308" Foreground="White"
         WindowStartupLocation="CenterScreen"
-        Loaded="MainWindow_Loaded">
+        Loaded="MainWindow_Loaded"
+        Closing="Window_Closing">
 
     <Window.Resources>
         <!-- 1. Стиль для выпадающих элементов списка -->
