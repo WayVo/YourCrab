@@ -4,6 +4,7 @@
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="YourCrab" Height="490" Width="700"
         Background="#191308" Foreground="White"
+        Icon="/images/yourcrab_icon.ico"
         WindowStyle="None"
         AllowsTransparency="True"
         WindowStartupLocation="CenterScreen"
@@ -574,7 +575,7 @@
         <Grid Grid.Row="0" Background="#313131" MouseDown="TitleBar_MouseDown">
 
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="15,0,0,0">
-                <Image Source="/images/app_icon.png" Width="20" Height="20" Margin="0,0,4,0"/>
+                <Image Source="/images/yourcrab_icon.ico" Width="20" Height="20" Margin="0,0,4,0"/>
                 <TextBlock Text="YourCrab" Foreground="White" VerticalAlignment="Center" FontSize="12"/>
             </StackPanel>
 

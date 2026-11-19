@@ -6,11 +6,13 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+	<ApplicationIcon>images/yourcrab_icon.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
     <None Remove="images\app_icon.png" />
     <None Remove="images\tgIcon.png" />
+    <None Remove="images\yourcrab_icon.ico" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
@@ -37,5 +39,6 @@
   <ItemGroup>
     <Resource Include="images\app_icon.png" />
     <Resource Include="images\tgIcon.png" />
+    <Resource Include="images\yourcrab_icon.ico" />
   </ItemGroup>
 </Project>
