@@ -7,6 +7,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="images\app_icon.png" />
+    <None Remove="images\tgIcon.png" />
+  </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
@@ -28,5 +33,9 @@
     <PackageReference Include="DocX" Version="5.2.0" />
     <PackageReference Include="QuestPDF" Version="2026.9.1" />
     <PackageReference Include="YoutubeDLSharp" Version="1.2.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="images\app_icon.png" />
+    <Resource Include="images\tgIcon.png" />
   </ItemGroup>
 </Project>

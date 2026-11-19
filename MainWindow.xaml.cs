@@ -59,10 +59,54 @@ namespace YoutubeVideoGrabber
             }
         }
 
-        // ==========================================
-        // ПОИСК ИНФОРМАЦИИ
-        // ==========================================
-        private async void GetInfoButton_Click(object sender, RoutedEventArgs e)
+        private void TitleBar_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ChangedButton == MouseButton.Left)
+            {
+                // Если окно развернуто на весь экран, при перетаскивании возвращаем ему нормальный вид
+                if (WindowState == WindowState.Maximized)
+                {
+                    WindowState = WindowState.Normal;
+                    // Корректируем позицию, чтобы окно не улетало
+                    var mousePos = e.GetPosition(this);
+                    Left = Left + mousePos.X - (Width / 2);
+                    Top = 0;
+                }
+                this.DragMove();
+            }
+        }
+
+        private void MinimizeButton_Click(object sender, RoutedEventArgs e)
+        {
+            this.WindowState = WindowState.Minimized;
+        }
+
+        private void MaximizeButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (this.WindowState == WindowState.Maximized)
+            {
+                this.WindowState = WindowState.Normal;
+
+                MaximizeIcon.Data = (Geometry)FindResource("IconMaximize");
+            }
+            else
+            {
+                this.WindowState = WindowState.Maximized;
+
+                MaximizeIcon.Data = (Geometry)FindResource("IconRestore");
+            }
+        }
+
+        private void CloseButton_Click(object sender, RoutedEventArgs e)
+        {
+            this.Close();
+        }
+
+        
+    // ==========================================
+    // ПОИСК ИНФОРМАЦИИ
+    // ==========================================
+    private async void GetInfoButton_Click(object sender, RoutedEventArgs e)
         {
             var url = UrlTextBox.Text.Trim();
 
