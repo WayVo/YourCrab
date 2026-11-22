@@ -22,11 +22,42 @@ namespace YoutubeVideoGrabber
         public HelpWindow()
         {
             InitializeComponent();
+
+            App.ThemeChanged += UpdateThemeIcon;
+
+            UpdateThemeIcon();
+        }
+
+        private void ThemeToggleButton_Click(object sender, RoutedEventArgs e)
+        {
+            App.ToggleTheme();
+        }
+
+        private void UpdateThemeIcon()
+        {
+            if (App.IsDarkTheme)
+            {
+                HelpSunIcon.Visibility = Visibility.Visible;
+                HelpMoonIcon.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                HelpSunIcon.Visibility = Visibility.Collapsed;
+                HelpMoonIcon.Visibility = Visibility.Visible;
+            }
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            App.ThemeChanged -= UpdateThemeIcon;
+            base.OnClosed(e);
         }
 
         private void CloseButton_Click(object sender, RoutedEventArgs e)
         {
             this.Close();
         }
+
+
     }
 }

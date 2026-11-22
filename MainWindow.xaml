@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="YourCrab" Height="490" Width="700"
-        Background="#191308" Foreground="White"
+        Background="{DynamicResource AppBackground}" Foreground="{DynamicResource PrimaryText}"
         Icon="/images/yourcrab_icon.ico"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -12,26 +12,30 @@
         Closing="Window_Closing">
 
     <Window.Resources>
-        <!-- 1. Стиль для выпадающих элементов списка -->
         <Style TargetType="ComboBoxItem">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
             <Setter Property="Padding" Value="10,8"/>
+
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ComboBoxItem">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" Margin="2,0">
-                            <ContentPresenter />
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" 
+                        Padding="{TemplateBinding Padding}" CornerRadius="4" Margin="2,0">
+                            <!-- Передаем цвет текста внутрь -->
+                            <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}"/>
                         </Border>
+
                         <ControlTemplate.Triggers>
                             <!-- Подсветка при наведении мыши -->
                             <Trigger Property="IsHighlighted" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#3E3E42"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ButtonHover}"/>
                             </Trigger>
+
                             <!-- Подсветка выбранного элемента -->
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#4CAF50"/>
-                                <Setter Property="Foreground" Value="White"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentColor}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -39,34 +43,43 @@
             </Setter>
         </Style>
 
-        <!-- 2. Стиль для самого ComboBox -->
+        <!-- ========================================== -->
+        <!-- СТИЛЬ ДЛЯ САМОГО COMBOBOX                  -->
+        <!-- ========================================== -->
         <Style TargetType="ComboBox">
-            <Setter Property="Background" Value="#191308"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="#313131"/>
+            <!-- Динамические цвета для закрытого поля -->
+            <Setter Property="Background" Value="{DynamicResource ElementBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ElementBorder}"/>
+
             <Setter Property="Margin" Value="3,0"/>
             <Setter Property="Height" Value="30"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ComboBox">
                         <Grid>
                             <!-- Основная кнопка ComboBox -->
                             <ToggleButton x:Name="ToggleButton" Focusable="False" ClickMode="Press"
-                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                              IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
                                 <ToggleButton.Template>
                                     <ControlTemplate TargetType="ToggleButton">
+                                        <!-- Берем фон и обводку у самого ComboBox -->
                                         <Border Background="{Binding Background, RelativeSource={RelativeSource AncestorType=ComboBox}}" 
-                                            BorderBrush="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=ComboBox}}" 
-                                            BorderThickness="2">
+                                        BorderBrush="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=ComboBox}}" 
+                                        BorderThickness="2">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="25"/>
                                                 </Grid.ColumnDefinitions>
-                                                <!-- Кастомная стрелочка -->
-                                                <Path Grid.Column="1" Data="M 0 0 L 5 5 L 10 0 Z" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                                                <!-- Кастомная стрелочка (берет цвет из IconColor) -->
+                                                <Path Grid.Column="1" Data="M 0 0 L 5 5 L 10 0 Z" 
+                                              Fill="{DynamicResource IconColor}" 
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Grid>
                                         </Border>
                                     </ControlTemplate>
@@ -75,19 +88,25 @@
 
                             <!-- Текст выбранного элемента -->
                             <ContentPresenter x:Name="ContentSite" IsHitTestVisible="False" 
-                                          Content="{TemplateBinding SelectionBoxItem}" 
-                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" 
-                                          Margin="10,0,25,0" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                                      Content="{TemplateBinding SelectionBoxItem}" 
+                                      ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" 
+                                      TextElement.Foreground="{TemplateBinding Foreground}"
+                                      Margin="10,0,25,0" VerticalAlignment="Center" HorizontalAlignment="Left"/>
 
                             <!-- Выпадающий список -->
                             <Popup x:Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" 
-                               AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                           AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
                                 <Grid MaxHeight="{TemplateBinding MaxDropDownHeight}" MinWidth="{Binding ActualWidth, ElementName=ToggleButton}">
-                                    <Border Background="#191308" BorderBrush="#313131" BorderThickness="2" Margin="0,4,0,0">
+
+                                    <!-- Фон списка и его обводка -->
+                                    <Border Background="{DynamicResource ElementBackground}" 
+                                    BorderBrush="{DynamicResource ElementBorder}" 
+                                    BorderThickness="2" Margin="0,4,0,0" CornerRadius="4">
                                         <ScrollViewer SnapsToDevicePixels="True">
                                             <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" Margin="0,4"/>
                                         </ScrollViewer>
                                     </Border>
+
                                 </Grid>
                             </Popup>
                         </Grid>
@@ -150,6 +169,8 @@
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
 
+            <Setter Property="Foreground" Value="{DynamicResource IconColor}"/>
+
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -163,7 +184,6 @@
 
                             <VisualStateManager.VisualStateGroups>
                                 <VisualStateGroup Name="CommonStates">
-
                                     <VisualState Name="Normal">
                                         <Storyboard>
                                             <DoubleAnimation Storyboard.TargetName="RootGrid" Storyboard.TargetProperty="Opacity" To="1.0" Duration="0:0:0.2"/>
@@ -174,26 +194,35 @@
 
                                     <VisualState Name="MouseOver">
                                         <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="RootGrid" Storyboard.TargetProperty="Opacity" To="0.6" Duration="0:0:0.2"/>
+                                            <DoubleAnimation Storyboard.TargetName="RootGrid" Storyboard.TargetProperty="Opacity" To="0.8" Duration="0:0:0.2"/>
                                         </Storyboard>
                                     </VisualState>
 
                                     <VisualState Name="Pressed">
                                         <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="RootGrid" Storyboard.TargetProperty="Opacity" To="0.4" Duration="0:0:0.1"/>
+                                            <DoubleAnimation Storyboard.TargetName="RootGrid" Storyboard.TargetProperty="Opacity" To="0.6" Duration="0:0:0.1"/>
                                             <DoubleAnimation Storyboard.TargetName="RootGrid" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.85" Duration="0:0:0.1"/>
                                             <DoubleAnimation Storyboard.TargetName="RootGrid" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.85" Duration="0:0:0.1"/>
                                         </Storyboard>
                                     </VisualState>
-
                                 </VisualStateGroup>
                             </VisualStateManager.VisualStateGroups>
-                            
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" 
+                                      TextElement.Foreground="{TemplateBinding Foreground}"/>
                         </Grid>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource IconHover}"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource IconPressed}"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
         <Style x:Key="FooterButtonStyle" TargetType="Button">
@@ -201,39 +230,47 @@
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
 
+            <Setter Property="Foreground" Value="{DynamicResource IconColor}"/>
+
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border Background="Transparent" x:Name="RootBorder">
                             <VisualStateManager.VisualStateGroups>
                                 <VisualStateGroup Name="CommonStates">
-
                                     <VisualState Name="Normal">
                                         <Storyboard>
                                             <DoubleAnimation Storyboard.TargetName="RootBorder" Storyboard.TargetProperty="Opacity" To="1.0" Duration="0:0:0.2"/>
                                         </Storyboard>
                                     </VisualState>
-
                                     <VisualState Name="MouseOver">
                                         <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="RootBorder" Storyboard.TargetProperty="Opacity" To="0.5" Duration="0:0:0.2"/>
+                                            <DoubleAnimation Storyboard.TargetName="RootBorder" Storyboard.TargetProperty="Opacity" To="1.0" Duration="0:0:0.2"/>
                                         </Storyboard>
                                     </VisualState>
-
                                     <VisualState Name="Pressed">
                                         <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="RootBorder" Storyboard.TargetProperty="Opacity" To="0.3" Duration="0:0:0.1"/>
+                                            <DoubleAnimation Storyboard.TargetName="RootBorder" Storyboard.TargetProperty="Opacity" To="0.8" Duration="0:0:0.1"/>
                                         </Storyboard>
                                     </VisualState>
-
                                 </VisualStateGroup>
                             </VisualStateManager.VisualStateGroups>
 
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" 
+                                      TextElement.Foreground="{TemplateBinding Foreground}"/>
                         </Border>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource IconHover}"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource IconPressed}"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
         <Style x:Key="TitleBarButtonStyle" TargetType="Button">
@@ -653,11 +690,11 @@
                     </Image>
                 </Button>
 
-                <TextBlock Text="YourCrab" FontSize="24" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                <TextBlock Text="YourCrab" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource PrimaryText}" VerticalAlignment="Center"/>
             </StackPanel>
 
             <!-- 2. СТРОКА ПОИСКА -->
-            <Border Height="44" CornerRadius="24" Background="#191308" BorderBrush="#313131" BorderThickness="1" Margin="160,0,10,0" Grid.ColumnSpan="2">
+            <Border Height="44" CornerRadius="24" Background="{DynamicResource ElementBackground}" BorderBrush="#313131" BorderThickness="1" Margin="160,0,10,0" Grid.ColumnSpan="2">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -666,9 +703,9 @@
 
                     <!-- Поле ввода -->
                     <TextBox x:Name="UrlTextBox" Grid.Column="0" 
-                     Background="Transparent" BorderThickness="0" Foreground="White" 
+                     Background="Transparent" BorderThickness="0" Foreground="{DynamicResource PrimaryText}"
                      VerticalContentAlignment="Center" Padding="15,0,0,0" FontSize="16" Grid.ColumnSpan="3" Margin="0,0,60,0" TextAlignment="Left" HorizontalContentAlignment="Left"
-                             CaretBrush="White" SelectionBrush="#4CAF50"
+                             CaretBrush="{DynamicResource PrimaryText}" SelectionBrush="#34E5FF"
                              TextChanged="UrlTextBox_TextChanged" GotFocus="UrlTextBox_GotFocus" LostFocus="UrlTextBox_LostFocus"/>
 
                     <!-- Плейсхолдер (подсказка) -->
@@ -703,21 +740,28 @@
             </Border>
 
             <!-- 3. КНОПКА СМЕНЫ ТЕМЫ -->
-            <Button Grid.Column="2" x:Name="ThemeToggleButton"
-            Background="Transparent" BorderThickness="0" Margin="0,0,10,0" 
-            Cursor="Hand" ToolTip="Сменить тему">
+            <Button x:Name="ThemeToggleButton" Grid.Column="2" Click="ThemeToggleButton_Click" 
+            Width="32" Height="32" Margin="0,0,6,0" Background="Transparent">
+                <Grid>
+                    <Path x:Name="SunIcon" 
+                      Data="M16 24C17.1046 24 18 24.8954 18 26V28C18 29.1046 17.1046 30 16 30C14.8954 30 14 29.1046 14 28V26C14 24.8954 14.8954 24 16 24ZM7.51465 21.6572C8.2957 20.8762 9.56173 20.8762 10.3428 21.6572C11.1238 22.4383 11.1238 23.7043 10.3428 24.4854L8.92871 25.8994C8.14766 26.6804 6.88161 26.6804 6.10059 25.8994C5.31956 25.1184 5.31961 23.8523 6.10059 23.0713L7.51465 21.6572ZM21.6572 21.6572C22.4383 20.8762 23.7043 20.8762 24.4854 21.6572L25.8994 23.0713C26.6804 23.8523 26.6804 25.1184 25.8994 25.8994C25.1184 26.6804 23.8523 26.6804 23.0713 25.8994L21.6572 24.4854C20.8762 23.7043 20.8762 22.4383 21.6572 21.6572ZM16 9C19.866 9 23 12.134 23 16C23 19.866 19.866 23 16 23C12.134 23 9 19.866 9 16C9 12.134 12.134 9 16 9ZM6 14C7.10457 14 8 14.8954 8 16C7.99999 17.1046 7.10456 18 6 18H4C2.89544 18 2.00001 17.1046 2 16C2 14.8954 2.89543 14 4 14H6ZM28 14C29.1046 14 30 14.8954 30 16C30 17.1046 29.1046 18 28 18H26C24.8954 18 24 17.1046 24 16C24 14.8954 24.8954 14 26 14H28ZM6.10059 6.10059C6.88162 5.31955 8.14766 5.31959 8.92871 6.10059L10.3428 7.51465C11.1238 8.2957 11.1238 9.56172 10.3428 10.3428C9.56172 11.1238 8.2957 11.1238 7.51465 10.3428L6.10059 8.92871C5.31959 8.14766 5.31955 6.88162 6.10059 6.10059ZM23.0713 6.10059C23.8523 5.31961 25.1184 5.31956 25.8994 6.10059C26.6804 6.88161 26.6804 8.14766 25.8994 8.92871L24.4854 10.3428C23.7043 11.1238 22.4383 11.1238 21.6572 10.3428C20.8762 9.56173 20.8762 8.2957 21.6572 7.51465L23.0713 6.10059ZM16 2C17.1046 2 18 2.89543 18 4V6C18 7.10456 17.1046 8 16 8C14.8954 8 14 7.10456 14 6V4C14 2.89543 14.8954 2 16 2Z"
+                      Fill="{DynamicResource IconColor}" 
+                      Stretch="Uniform"
+                      Visibility="Visible"/>    
 
-                <!-- Вставьте ваш SVG-путь для солнца (или луны) в Data="" -->
-                <Path x:Name="ThemeIcon" 
-              Data="M16 24C17.1046 24 18 24.8954 18 26V28C18 29.1046 17.1046 30 16 30C14.8954 30 14 29.1046 14 28V26C14 24.8954 14.8954 24 16 24ZM7.51465 21.6572C8.2957 20.8762 9.56173 20.8762 10.3428 21.6572C11.1238 22.4383 11.1238 23.7043 10.3428 24.4854L8.92871 25.8994C8.14766 26.6804 6.88161 26.6804 6.10059 25.8994C5.31956 25.1184 5.31961 23.8523 6.10059 23.0713L7.51465 21.6572ZM21.6572 21.6572C22.4383 20.8762 23.7043 20.8762 24.4854 21.6572L25.8994 23.0713C26.6804 23.8523 26.6804 25.1184 25.8994 25.8994C25.1184 26.6804 23.8523 26.6804 23.0713 25.8994L21.6572 24.4854C20.8762 23.7043 20.8762 22.4383 21.6572 21.6572ZM16 9C19.866 9 23 12.134 23 16C23 19.866 19.866 23 16 23C12.134 23 9 19.866 9 16C9 12.134 12.134 9 16 9ZM6 14C7.10457 14 8 14.8954 8 16C7.99999 17.1046 7.10456 18 6 18H4C2.89544 18 2.00001 17.1046 2 16C2 14.8954 2.89543 14 4 14H6ZM28 14C29.1046 14 30 14.8954 30 16C30 17.1046 29.1046 18 28 18H26C24.8954 18 24 17.1046 24 16C24 14.8954 24.8954 14 26 14H28ZM6.10059 6.10059C6.88162 5.31955 8.14766 5.31959 8.92871 6.10059L10.3428 7.51465C11.1238 8.2957 11.1238 9.56172 10.3428 10.3428C9.56172 11.1238 8.2957 11.1238 7.51465 10.3428L6.10059 8.92871C5.31959 8.14766 5.31955 6.88162 6.10059 6.10059ZM23.0713 6.10059C23.8523 5.31961 25.1184 5.31956 25.8994 6.10059C26.6804 6.88161 26.6804 8.14766 25.8994 8.92871L24.4854 10.3428C23.7043 11.1238 22.4383 11.1238 21.6572 10.3428C20.8762 9.56173 20.8762 8.2957 21.6572 7.51465L23.0713 6.10059ZM16 2C17.1046 2 18 2.89543 18 4V6C18 7.10456 17.1046 8 16 8C14.8954 8 14 7.10456 14 6V4C14 2.89543 14.8954 2 16 2Z"
-              Fill="White" Width="32" Height="32" Stretch="Uniform"/>
+                    <Path x:Name="MoonIcon" 
+                      Data="M15.4287 3C22.9245 3.0001 29.001 8.82032 29.001 16C29.001 23.1797 22.9245 28.9999 15.4287 29C9.87521 29 5.10146 25.8049 3 21.2295C4.87414 22.9443 7.41154 23.9999 10.208 24C15.974 24 20.6484 19.5229 20.6484 14C20.6484 8.47711 15.974 4 10.208 4C10.2051 4 10.2021 4 10.1992 4C11.8086 3.35581 13.5754 3 15.4287 3Z" 
+                      Fill="{DynamicResource IconColor}" 
+                      Stretch="Uniform"
+                      Visibility="Collapsed"/>  
+                </Grid>
             </Button>
 
             <!-- 4. КНОПКА СМЕНЫ ЯЗЫКА -->
             <Button Grid.Column="3" x:Name="LanguageButton"
             Background="Transparent" BorderThickness="0" 
             Cursor="Hand" ToolTip="Сменить язык" Margin="0">
-                <TextBlock Text="RU" FontSize="16" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                <TextBlock Text="RU" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource PrimaryText}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
             </Button>
         </Grid>
 
@@ -762,13 +806,13 @@
                     </Grid>
                 </Border>
 
-                <TextBlock x:Name="TitleTextBlock" FontWeight="Black" FontSize="16" Foreground="White" TextWrapping="Wrap">
+                <TextBlock x:Name="TitleTextBlock" FontWeight="Black" FontSize="16" Foreground="{DynamicResource PrimaryText}" TextWrapping="Wrap">
                     Начните поиск YouTube видео
                 </TextBlock>
-                <TextBlock x:Name="AuthorTextBlock" FontWeight="Bold" FontSize="16" Foreground="White">
+                <TextBlock x:Name="AuthorTextBlock" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource PrimaryText}" TextWrapping="Wrap">
                     Вставьте ссылку на видео в текстовое поле
                 </TextBlock>
-                <TextBlock x:Name="DurationTextBlock" FontSize="12" Foreground="Gray">
+                <TextBlock x:Name="DurationTextBlock" FontSize="12" Foreground="{DynamicResource SecondaryText}" TextWrapping="Wrap">
                     также можно скачать аудио, обложку, транскрипцию и субтитры
                 </TextBlock>
             </StackPanel>
@@ -797,12 +841,14 @@
                             BorderThickness="0" Cursor="Hand" ToolTip="Скачать видео" Margin="5,0,5,0"
                             Style="{StaticResource IconButtonStyle}"
                             Click="DownloadVideoButton_Click">
-                            <Path Data="M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM22.4004 21.333C22.9893 21.3332 23.4668 21.8114 23.4668 22.4004C23.4666 22.9892 22.9892 23.4666 22.4004 23.4668H9.59961C9.01082 23.4666 8.53341 22.9892 8.5332 22.4004C8.5332 21.8114 9.01068 21.3332 9.59961 21.333H22.4004ZM16 6.40039C17.1782 6.40039 18.1337 7.35506 18.1338 8.5332V14.2539L19.5234 12.8643C20.1482 12.2397 21.1613 12.2398 21.7861 12.8643C22.4109 13.489 22.4108 14.5021 21.7861 15.127L17.2607 19.6533C16.9415 19.9724 16.5208 20.1261 16.1025 20.1191C15.6843 20.1261 15.2635 19.9724 14.9443 19.6533L10.4189 15.127C9.79435 14.5021 9.79419 13.489 10.4189 12.8643C11.0437 12.2397 12.0569 12.2397 12.6816 12.8643L13.8662 14.0488V8.5332C13.8663 7.35506 14.8218 6.40039 16 6.40039Z" Fill="White" Width="24" Height="24" Stretch="Uniform"/>
+                            <Path Data="M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM22.4004 21.333C22.9893 21.3332 23.4668 21.8114 23.4668 22.4004C23.4666 22.9892 22.9892 23.4666 22.4004 23.4668H9.59961C9.01082 23.4666 8.53341 22.9892 8.5332 22.4004C8.5332 21.8114 9.01068 21.3332 9.59961 21.333H22.4004ZM16 6.40039C17.1782 6.40039 18.1337 7.35506 18.1338 8.5332V14.2539L19.5234 12.8643C20.1482 12.2397 21.1613 12.2398 21.7861 12.8643C22.4109 13.489 22.4108 14.5021 21.7861 15.127L17.2607 19.6533C16.9415 19.9724 16.5208 20.1261 16.1025 20.1191C15.6843 20.1261 15.2635 19.9724 14.9443 19.6533L10.4189 15.127C9.79435 14.5021 9.79419 13.489 10.4189 12.8643C11.0437 12.2397 12.0569 12.2397 12.6816 12.8643L13.8662 14.0488V8.5332C13.8663 7.35506 14.8218 6.40039 16 6.40039Z"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  Width="24" Height="24" Stretch="Uniform"/>
                         </Button>
                         <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
                             <ProgressBar x:Name="VideoProgressBar" Style="{StaticResource CircularProgressBar}" Width="24" Height="24" Value="0"/>
                             <TextBlock x:Name="VideoProgressText" Text="0%" 
-                       Foreground="White" FontSize="12" FontWeight="Bold" 
+                       Foreground="{DynamicResource PrimaryText}" FontSize="12" FontWeight="Bold" 
                        Margin="3,0,0,0" VerticalAlignment="Center" MinWidth="35"/>
                         </StackPanel>
                     </Grid>
@@ -828,12 +874,14 @@
                         <Button Grid.Column="2" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Скачать видео" 
                             Style="{StaticResource IconButtonStyle}"
                             Click="DownloadAudioButton_Click">
-                            <Path Data="M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM22.4004 21.333C22.9893 21.3332 23.4668 21.8114 23.4668 22.4004C23.4666 22.9892 22.9892 23.4666 22.4004 23.4668H9.59961C9.01082 23.4666 8.53341 22.9892 8.5332 22.4004C8.5332 21.8114 9.01068 21.3332 9.59961 21.333H22.4004ZM16 6.40039C17.1782 6.40039 18.1337 7.35506 18.1338 8.5332V14.2539L19.5234 12.8643C20.1482 12.2397 21.1613 12.2398 21.7861 12.8643C22.4109 13.489 22.4108 14.5021 21.7861 15.127L17.2607 19.6533C16.9415 19.9724 16.5208 20.1261 16.1025 20.1191C15.6843 20.1261 15.2635 19.9724 14.9443 19.6533L10.4189 15.127C9.79435 14.5021 9.79419 13.489 10.4189 12.8643C11.0437 12.2397 12.0569 12.2397 12.6816 12.8643L13.8662 14.0488V8.5332C13.8663 7.35506 14.8218 6.40039 16 6.40039Z" Fill="White" Width="24" Height="24" Stretch="Uniform"/>
+                            <Path Data="M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM22.4004 21.333C22.9893 21.3332 23.4668 21.8114 23.4668 22.4004C23.4666 22.9892 22.9892 23.4666 22.4004 23.4668H9.59961C9.01082 23.4666 8.53341 22.9892 8.5332 22.4004C8.5332 21.8114 9.01068 21.3332 9.59961 21.333H22.4004ZM16 6.40039C17.1782 6.40039 18.1337 7.35506 18.1338 8.5332V14.2539L19.5234 12.8643C20.1482 12.2397 21.1613 12.2398 21.7861 12.8643C22.4109 13.489 22.4108 14.5021 21.7861 15.127L17.2607 19.6533C16.9415 19.9724 16.5208 20.1261 16.1025 20.1191C15.6843 20.1261 15.2635 19.9724 14.9443 19.6533L10.4189 15.127C9.79435 14.5021 9.79419 13.489 10.4189 12.8643C11.0437 12.2397 12.0569 12.2397 12.6816 12.8643L13.8662 14.0488V8.5332C13.8663 7.35506 14.8218 6.40039 16 6.40039Z"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  Width="24" Height="24" Stretch="Uniform"/>
                         </Button>
                         <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
                             <ProgressBar x:Name="AudioProgressBar" Style="{StaticResource CircularProgressBar}" Width="24" Height="24" Value="0"/>
                             <TextBlock x:Name="AudioProgressText" Text="0%" 
-       Foreground="White" FontSize="12" FontWeight="Bold" 
+       Foreground="{DynamicResource PrimaryText}" FontSize="12" FontWeight="Bold" 
        Margin="3,0,0,0" VerticalAlignment="Center" MinWidth="35"/>
                         </StackPanel>
                     </Grid>
@@ -856,13 +904,15 @@
                         <Button Grid.Column="2" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Скачать обложку"
                             Style="{StaticResource IconButtonStyle}"
                             Click="DownloadThumbButton_Click">
-                            <Path Data="M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM22.4004 21.333C22.9893 21.3332 23.4668 21.8114 23.4668 22.4004C23.4666 22.9892 22.9892 23.4666 22.4004 23.4668H9.59961C9.01082 23.4666 8.53341 22.9892 8.5332 22.4004C8.5332 21.8114 9.01068 21.3332 9.59961 21.333H22.4004ZM16 6.40039C17.1782 6.40039 18.1337 7.35506 18.1338 8.5332V14.2539L19.5234 12.8643C20.1482 12.2397 21.1613 12.2398 21.7861 12.8643C22.4109 13.489 22.4108 14.5021 21.7861 15.127L17.2607 19.6533C16.9415 19.9724 16.5208 20.1261 16.1025 20.1191C15.6843 20.1261 15.2635 19.9724 14.9443 19.6533L10.4189 15.127C9.79435 14.5021 9.79419 13.489 10.4189 12.8643C11.0437 12.2397 12.0569 12.2397 12.6816 12.8643L13.8662 14.0488V8.5332C13.8663 7.35506 14.8218 6.40039 16 6.40039Z" Fill="White" Width="24" Height="24" Stretch="Uniform"/>
+                            <Path Data="M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM22.4004 21.333C22.9893 21.3332 23.4668 21.8114 23.4668 22.4004C23.4666 22.9892 22.9892 23.4666 22.4004 23.4668H9.59961C9.01082 23.4666 8.53341 22.9892 8.5332 22.4004C8.5332 21.8114 9.01068 21.3332 9.59961 21.333H22.4004ZM16 6.40039C17.1782 6.40039 18.1337 7.35506 18.1338 8.5332V14.2539L19.5234 12.8643C20.1482 12.2397 21.1613 12.2398 21.7861 12.8643C22.4109 13.489 22.4108 14.5021 21.7861 15.127L17.2607 19.6533C16.9415 19.9724 16.5208 20.1261 16.1025 20.1191C15.6843 20.1261 15.2635 19.9724 14.9443 19.6533L10.4189 15.127C9.79435 14.5021 9.79419 13.489 10.4189 12.8643C11.0437 12.2397 12.0569 12.2397 12.6816 12.8643L13.8662 14.0488V8.5332C13.8663 7.35506 14.8218 6.40039 16 6.40039Z"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  Width="24" Height="24" Stretch="Uniform"/>
                         </Button>
                         <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
                             <ProgressBar x:Name="ThumbProgressBar" Style="{StaticResource CircularProgressBar}" Width="24" Height="24" Value="0"/>
                             <TextBlock x:Name="ThumbProgressText" Text="0%" 
-Foreground="White" FontSize="12" FontWeight="Bold" 
-Margin="3,0,0,0" VerticalAlignment="Center" MinWidth="35"/>
+                                Foreground="{DynamicResource PrimaryText}" FontSize="12" FontWeight="Bold" 
+                                Margin="3,0,0,0" VerticalAlignment="Center" MinWidth="35"/>
                         </StackPanel>
                     </Grid>
                 </Grid>
@@ -885,13 +935,15 @@ Margin="3,0,0,0" VerticalAlignment="Center" MinWidth="35"/>
                         <Button Grid.Column="2" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Скачать транскрипцию"
                             Style="{StaticResource IconButtonStyle}"
                             Click="DownloadTranButton_Click">
-                            <Path Data="M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM22.4004 21.333C22.9893 21.3332 23.4668 21.8114 23.4668 22.4004C23.4666 22.9892 22.9892 23.4666 22.4004 23.4668H9.59961C9.01082 23.4666 8.53341 22.9892 8.5332 22.4004C8.5332 21.8114 9.01068 21.3332 9.59961 21.333H22.4004ZM16 6.40039C17.1782 6.40039 18.1337 7.35506 18.1338 8.5332V14.2539L19.5234 12.8643C20.1482 12.2397 21.1613 12.2398 21.7861 12.8643C22.4109 13.489 22.4108 14.5021 21.7861 15.127L17.2607 19.6533C16.9415 19.9724 16.5208 20.1261 16.1025 20.1191C15.6843 20.1261 15.2635 19.9724 14.9443 19.6533L10.4189 15.127C9.79435 14.5021 9.79419 13.489 10.4189 12.8643C11.0437 12.2397 12.0569 12.2397 12.6816 12.8643L13.8662 14.0488V8.5332C13.8663 7.35506 14.8218 6.40039 16 6.40039Z" Fill="White" Width="24" Height="24" Stretch="Uniform"/>
+                            <Path Data="M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM22.4004 21.333C22.9893 21.3332 23.4668 21.8114 23.4668 22.4004C23.4666 22.9892 22.9892 23.4666 22.4004 23.4668H9.59961C9.01082 23.4666 8.53341 22.9892 8.5332 22.4004C8.5332 21.8114 9.01068 21.3332 9.59961 21.333H22.4004ZM16 6.40039C17.1782 6.40039 18.1337 7.35506 18.1338 8.5332V14.2539L19.5234 12.8643C20.1482 12.2397 21.1613 12.2398 21.7861 12.8643C22.4109 13.489 22.4108 14.5021 21.7861 15.127L17.2607 19.6533C16.9415 19.9724 16.5208 20.1261 16.1025 20.1191C15.6843 20.1261 15.2635 19.9724 14.9443 19.6533L10.4189 15.127C9.79435 14.5021 9.79419 13.489 10.4189 12.8643C11.0437 12.2397 12.0569 12.2397 12.6816 12.8643L13.8662 14.0488V8.5332C13.8663 7.35506 14.8218 6.40039 16 6.40039Z"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  Width="24" Height="24" Stretch="Uniform"/>
                         </Button>
                         <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
                             <ProgressBar x:Name="TranProgressBar" Style="{StaticResource CircularProgressBar}" Width="24" Height="24" Value="0"/>
                             <TextBlock x:Name="TranProgressText" Text="0%" 
-Foreground="White" FontSize="12" FontWeight="Bold" 
-Margin="3,0,0,0" VerticalAlignment="Center" MinWidth="35"/>
+                                Foreground="{DynamicResource PrimaryText}" FontSize="12" FontWeight="Bold" 
+                                Margin="3,0,0,0" VerticalAlignment="Center" MinWidth="35"/>
                         </StackPanel>
                     </Grid>
                 </Grid>
@@ -914,13 +966,15 @@ Margin="3,0,0,0" VerticalAlignment="Center" MinWidth="35"/>
                         <Button Grid.Column="2" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Скачать субтитры"
                             Style="{StaticResource IconButtonStyle}"
                             Click="DownloadSubButton_Click">
-                            <Path Data="M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM22.4004 21.333C22.9893 21.3332 23.4668 21.8114 23.4668 22.4004C23.4666 22.9892 22.9892 23.4666 22.4004 23.4668H9.59961C9.01082 23.4666 8.53341 22.9892 8.5332 22.4004C8.5332 21.8114 9.01068 21.3332 9.59961 21.333H22.4004ZM16 6.40039C17.1782 6.40039 18.1337 7.35506 18.1338 8.5332V14.2539L19.5234 12.8643C20.1482 12.2397 21.1613 12.2398 21.7861 12.8643C22.4109 13.489 22.4108 14.5021 21.7861 15.127L17.2607 19.6533C16.9415 19.9724 16.5208 20.1261 16.1025 20.1191C15.6843 20.1261 15.2635 19.9724 14.9443 19.6533L10.4189 15.127C9.79435 14.5021 9.79419 13.489 10.4189 12.8643C11.0437 12.2397 12.0569 12.2397 12.6816 12.8643L13.8662 14.0488V8.5332C13.8663 7.35506 14.8218 6.40039 16 6.40039Z" Fill="White" Width="24" Height="24" Stretch="Uniform"/>
+                            <Path Data="M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM22.4004 21.333C22.9893 21.3332 23.4668 21.8114 23.4668 22.4004C23.4666 22.9892 22.9892 23.4666 22.4004 23.4668H9.59961C9.01082 23.4666 8.53341 22.9892 8.5332 22.4004C8.5332 21.8114 9.01068 21.3332 9.59961 21.333H22.4004ZM16 6.40039C17.1782 6.40039 18.1337 7.35506 18.1338 8.5332V14.2539L19.5234 12.8643C20.1482 12.2397 21.1613 12.2398 21.7861 12.8643C22.4109 13.489 22.4108 14.5021 21.7861 15.127L17.2607 19.6533C16.9415 19.9724 16.5208 20.1261 16.1025 20.1191C15.6843 20.1261 15.2635 19.9724 14.9443 19.6533L10.4189 15.127C9.79435 14.5021 9.79419 13.489 10.4189 12.8643C11.0437 12.2397 12.0569 12.2397 12.6816 12.8643L13.8662 14.0488V8.5332C13.8663 7.35506 14.8218 6.40039 16 6.40039Z"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  Width="24" Height="24" Stretch="Uniform"/>
                         </Button>
                         <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
                             <ProgressBar x:Name="SubProgressBar" Style="{StaticResource CircularProgressBar}" Width="24" Height="24" Value="0"/>
                             <TextBlock x:Name="SubProgressText" Text="0%" 
-Foreground="White" FontSize="12" FontWeight="Bold" 
-Margin="3,0,0,0" VerticalAlignment="Center" MinWidth="35"/>
+                                Foreground="{DynamicResource PrimaryText}" FontSize="12" FontWeight="Bold" 
+                                Margin="3,0,0,0" VerticalAlignment="Center" MinWidth="35"/>
                         </StackPanel>
                     </Grid>
                 </Grid>
@@ -931,18 +985,19 @@ Margin="3,0,0,0" VerticalAlignment="Center" MinWidth="35"/>
 
         <!-- ФУТЕР -->
         <Grid Grid.Row="3" Margin="20,10,20,10">
-            <TextBlock Text="v1.0" Foreground="White" FontSize="16" VerticalAlignment="Center"/>
+            <TextBlock Text="v1.0" Foreground="{DynamicResource PrimaryText}" FontSize="16" VerticalAlignment="Center"/>
             <!-- Правая часть футера -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                 <!-- Текст -->
-                <TextBlock Text="WayVoApps" FontWeight="Bold" Foreground="White" FontSize="16" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                <TextBlock Text="WayVoApps" FontWeight="Bold" Foreground="{DynamicResource PrimaryText}" FontSize="16" Margin="0,0,5,0" VerticalAlignment="Center"/>
 
                 <!-- Кнопка 1: Ссылка (Картинка) -->
                 <Button Click="LinkTelegram_Click" Style="{StaticResource FooterButtonStyle}"
                         Background="Transparent" BorderThickness="0" Cursor="Hand" 
                 Width="20" Height="20" Margin="3,0">
                     <Path Data="M16,2c-7.732,0-14,6.268-14,14s6.268,14,14,14,14-6.268,14-14S23.732,2,16,2Zm6.489,9.521c-.211,2.214-1.122,7.586-1.586,10.065-.196,1.049-.583,1.401-.957,1.435-.813,.075-1.43-.537-2.218-1.053-1.232-.808-1.928-1.311-3.124-2.099-1.382-.911-.486-1.412,.302-2.23,.206-.214,3.788-3.472,3.858-3.768,.009-.037,.017-.175-.065-.248-.082-.073-.203-.048-.29-.028-.124,.028-2.092,1.329-5.905,3.903-.559,.384-1.065,.571-1.518,.561-.5-.011-1.461-.283-2.176-.515-.877-.285-1.574-.436-1.513-.92,.032-.252,.379-.51,1.042-.773,4.081-1.778,6.803-2.95,8.164-3.517,3.888-1.617,4.696-1.898,5.222-1.907,.116-.002,.375,.027,.543,.163,.142,.115,.181,.27,.199,.379,.019,.109,.042,.357,.023,.551Z" 
-                  Fill="White" Width="20" Height="20" Stretch="Uniform"/>
+                         Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                         Width="20" Height="20" Stretch="Uniform"/>
                 </Button>
 
                 <!-- Кнопка 2: Ссылка (Картинка) -->
@@ -950,23 +1005,17 @@ Margin="3,0,0,0" VerticalAlignment="Center" MinWidth="35"/>
                         Background="Transparent" BorderThickness="0" Cursor="Hand" 
                 Width="20" Height="20" Margin="3,0">
                     <Path Data="M16,2.345c7.735,0,14,6.265,14,14-.002,6.015-3.839,11.359-9.537,13.282-.7,.14-.963-.298-.963-.665,0-.473,.018-1.978,.018-3.85,0-1.312-.437-2.152-.945-2.59,3.115-.35,6.388-1.54,6.388-6.912,0-1.54-.543-2.783-1.435-3.762,.14-.35,.63-1.785-.14-3.71,0,0-1.173-.385-3.85,1.435-1.12-.315-2.31-.472-3.5-.472s-2.38,.157-3.5,.472c-2.677-1.802-3.85-1.435-3.85-1.435-.77,1.925-.28,3.36-.14,3.71-.892,.98-1.435,2.24-1.435,3.762,0,5.355,3.255,6.563,6.37,6.913-.403,.35-.77,.963-.893,1.872-.805,.368-2.818,.963-4.077-1.155-.263-.42-1.05-1.452-2.152-1.435-1.173,.018-.472,.665,.017,.927,.595,.332,1.277,1.575,1.435,1.978,.28,.787,1.19,2.293,4.707,1.645,0,1.173,.018,2.275,.018,2.607,0,.368-.263,.787-.963,.665-5.719-1.904-9.576-7.255-9.573-13.283,0-7.735,6.265-14,14-14Z"
-                  Fill="White" Width="20" Height="20" Stretch="Uniform"/>
+                        Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                        Width="20" Height="20" Stretch="Uniform"/>
                 </Button>
 
                 <!-- Кнопка 3: Справка "?" -->
                 <Button Click="HelpButton_Click" Style="{StaticResource FooterButtonStyle}"
-                        Background="Transparent" BorderThickness="0" Cursor="Hand" 
-        Width="20" Height="20" Margin="3,0" ToolTip="Справочник">
-                    <Grid>
-                        <Ellipse Fill="White" Width="20" Height="20"/>
-                        <TextBlock Text="?" 
-                   FontSize="16" 
-                   FontWeight="Bold" 
-                   Foreground="#121212"
-                   HorizontalAlignment="Center" 
-                   VerticalAlignment="Center"
-                   Margin="0,0,0,1"/>
-                    </Grid>
+                        Background="Transparent" BorderThickness="0" Cursor="Hand"
+                        Width="20" Height="20" Margin="3,0">
+                    <Path Data = "M16 0C24.8366 0 32 7.16344 32 16C32 24.8366 24.8366 32 16 32C7.16344 32 0 24.8366 0 16C0 7.16344 7.16344 0 16 0ZM15.5117 21.1123C14.9118 21.1124 14.4084 21.3045 14.0244 21.6885C13.6165 22.0964 13.4239 22.5998 13.4238 23.2236C13.4238 23.8716 13.6164 24.3758 14.0244 24.7598C14.4083 25.1676 14.9119 25.3603 15.5117 25.3604C16.1357 25.3604 16.6399 25.1678 17.0479 24.7598C17.4318 24.3758 17.624 23.8716 17.624 23.2236C17.6239 22.5999 17.4317 22.0964 17.0479 21.6885C16.6399 21.3045 16.1357 21.1123 15.5117 21.1123ZM16.0156 8.2959C14.9358 8.29593 13.9756 8.43957 13.1357 8.72754C12.2718 9.03953 11.4797 9.40004 10.7598 9.83203L12.1523 12.6641C12.896 12.2802 13.5677 11.9922 14.1436 11.8242C14.7194 11.6563 15.2958 11.584 15.8477 11.584C17.1197 11.584 17.7676 12.0401 17.7676 12.9521C17.7675 13.36 17.648 13.7438 17.4082 14.0557C17.1442 14.3917 16.7837 14.7756 16.3037 15.1836C15.5117 15.8556 14.8638 16.5043 14.3838 17.1523C13.88 17.8002 13.6644 18.5439 13.7363 19.4316L13.7598 19.9844H17.168V19.6484C17.144 19.0484 17.336 18.5196 17.792 18.0156C18.2239 17.5118 18.7279 17.032 19.3037 16.5762C19.6637 16.2642 20.0004 15.9522 20.3604 15.6162C20.6963 15.2802 20.9842 14.872 21.2002 14.416C21.4161 13.9601 21.5361 13.3842 21.5361 12.6885C21.5361 11.7526 21.2963 10.936 20.8164 10.2881C20.3364 9.64009 19.6877 9.13581 18.8477 8.7998C18.0077 8.4639 17.0715 8.2959 16.0156 8.2959Z"
+                        Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                        Width="20" Height="20" Stretch="Uniform"/>
                 </Button>
             </StackPanel>
         </Grid>

@@ -6,7 +6,8 @@
         xmlns:local="clr-namespace:YoutubeVideoGrabber"
         mc:Ignorable="d"
         Title="Справочник" Height="600" Width="700"
-        Background="#191308" Foreground="White"
+        Icon="/images/yourcrab_icon.ico"
+        Background="{DynamicResource AppBackground}" Foreground="{DynamicResource PrimaryText}"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
 
     <Window.Resources>
@@ -56,22 +57,45 @@
             </Setter>
         </Style>
 
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#2D2D30"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Margin" Value="5,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#3E3E42"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- ВАША ИКОНКА КРАБА -->
         <DrawingImage x:Key="CrabImage">
             <DrawingImage.Drawing>
                 <DrawingGroup ClipGeometry="M0,0 V32 H32 V0 H0 Z">
                     <GeometryDrawing Brush="#FFDB504A" Geometry="F1 M32,32z M0,0z M31.2363,12.0361L16.1514,27.1211 1.06641,12.0361 8.5332,4.56934 8.5332,11.8848 11.6572,11.8848 8.45801,15.084 16,22.627 23.543,15.084 20.3438,11.8848 23.4668,11.8848 23.4668,4.2666 31.2363,12.0361z M22.0342,15.084L16,21.1182 9.96582,15.084 16,9.05078 22.0342,15.084z" />
-                    <GeometryDrawing Brush="#FFD9D9D9">
+                    <GeometryDrawing Brush="#FFFFFF">
                         <GeometryDrawing.Geometry>
                             <EllipseGeometry RadiusX="0.5333" RadiusY="1.0667" Center="17.6,14.0177" />
                         </GeometryDrawing.Geometry>
                     </GeometryDrawing>
-                    <GeometryDrawing Brush="#FFD9D9D9">
+                    <GeometryDrawing Brush="#FFFFFF">
                         <GeometryDrawing.Geometry>
                             <EllipseGeometry RadiusX="0.5333" RadiusY="1.0667" Center="14.4,14.0177" />
                         </GeometryDrawing.Geometry>
                     </GeometryDrawing>
-                    <GeometryDrawing Brush="#FFD9D9D9" Geometry="F1 M32,32z M0,0z M18.1333,16.151C18.1333,16.7168 17.9085,17.2595 17.5085,17.6595 17.1084,18.0596 16.5658,18.2844 16,18.2844 15.4342,18.2844 14.8916,18.0596 14.4915,17.6595 14.0914,17.2595 13.8666,16.7168 13.8666,16.151L16,16.151 18.1333,16.151z" />
+                    <GeometryDrawing Brush="#FFFFFF" Geometry="F1 M32,32z M0,0z M18.1333,16.151C18.1333,16.7168 17.9085,17.2595 17.5085,17.6595 17.1084,18.0596 16.5658,18.2844 16,18.2844 15.4342,18.2844 14.8916,18.0596 14.4915,17.6595 14.0914,17.2595 13.8666,16.7168 13.8666,16.151L16,16.151 18.1333,16.151z" />
                 </DrawingGroup>
             </DrawingImage.Drawing>
         </DrawingImage>
@@ -99,17 +123,28 @@
             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                 <Path Data="M31.2363 12.0361L16.1514 27.1211L1.06641 12.0361L8.5332 4.56934V11.8848H11.6572L8.45801 15.084L16 22.627L23.543 15.084L20.3438 11.8848H23.4668V4.2666L31.2363 12.0361ZM22.0342 15.084L16 21.1182L9.96582 15.084L16 9.05078L22.0342 15.084Z"
                       Fill="#DB504A" Width="32" Height="32" Stretch="Uniform" Margin="0,0,10,0"/>
-                <TextBlock Text="YourCrab" FontSize="24" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                <TextBlock Text="YourCrab" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource PrimaryText}" VerticalAlignment="Center"/>
             </StackPanel>
 
             <!-- Иконки справа (Тема и Язык) -->
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Background="Transparent" BorderThickness="0" Margin="3,0" Cursor="Hand">
-                    <Path Data="M16 24C17.1046 24 18 24.8954 18 26V28C18 29.1046 17.1046 30 16 30C14.8954 30 14 29.1046 14 28V26C14 24.8954 14.8954 24 16 24ZM7.51465 21.6572C8.2957 20.8762 9.56173 20.8762 10.3428 21.6572C11.1238 22.4383 11.1238 23.7043 10.3428 24.4854L8.92871 25.8994C8.14766 26.6804 6.88161 26.6804 6.10059 25.8994C5.31956 25.1184 5.31961 23.8523 6.10059 23.0713L7.51465 21.6572ZM21.6572 21.6572C22.4383 20.8762 23.7043 20.8762 24.4854 21.6572L25.8994 23.0713C26.6804 23.8523 26.6804 25.1184 25.8994 25.8994C25.1184 26.6804 23.8523 26.6804 23.0713 25.8994L21.6572 24.4854C20.8762 23.7043 20.8762 22.4383 21.6572 21.6572ZM16 9C19.866 9 23 12.134 23 16C23 19.866 19.866 23 16 23C12.134 23 9 19.866 9 16C9 12.134 12.134 9 16 9ZM6 14C7.10457 14 8 14.8954 8 16C7.99999 17.1046 7.10456 18 6 18H4C2.89544 18 2.00001 17.1046 2 16C2 14.8954 2.89543 14 4 14H6ZM28 14C29.1046 14 30 14.8954 30 16C30 17.1046 29.1046 18 28 18H26C24.8954 18 24 17.1046 24 16C24 14.8954 24.8954 14 26 14H28ZM6.10059 6.10059C6.88162 5.31955 8.14766 5.31959 8.92871 6.10059L10.3428 7.51465C11.1238 8.2957 11.1238 9.56172 10.3428 10.3428C9.56172 11.1238 8.2957 11.1238 7.51465 10.3428L6.10059 8.92871C5.31959 8.14766 5.31955 6.88162 6.10059 6.10059ZM23.0713 6.10059C23.8523 5.31961 25.1184 5.31956 25.8994 6.10059C26.6804 6.88161 26.6804 8.14766 25.8994 8.92871L24.4854 10.3428C23.7043 11.1238 22.4383 11.1238 21.6572 10.3428C20.8762 9.56173 20.8762 8.2957 21.6572 7.51465L23.0713 6.10059ZM16 2C17.1046 2 18 2.89543 18 4V6C18 7.10456 17.1046 8 16 8C14.8954 8 14 7.10456 14 6V4C14 2.89543 14.8954 2 16 2Z"
-                          Fill="White" Width="32" Height="32" Stretch="Uniform"/>
-                </Button>
-                <Button Background="Transparent" BorderThickness="0" Width="32" Height="32" Margin="5,0" Cursor="Hand">
-                    <TextBlock Text="RU" FontSize="16" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <Button x:Name="ThemeToggleButton" Click="ThemeToggleButton_Click" BorderThickness="0" Background="Transparent"
+                        Width="32" Height="32" Margin="5,0" ToolTip="Сменить тему">
+                        <Grid>
+                            <Path x:Name="HelpSunIcon" 
+                              Data="M16 24C17.1046 24 18 24.8954 18 26V28C18 29.1046 17.1046 30 16 30C14.8954 30 14 29.1046 14 28V26C14 24.8954 14.8954 24 16 24ZM7.51465 21.6572C8.2957 20.8762 9.56173 20.8762 10.3428 21.6572C11.1238 22.4383 11.1238 23.7043 10.3428 24.4854L8.92871 25.8994C8.14766 26.6804 6.88161 26.6804 6.10059 25.8994C5.31956 25.1184 5.31961 23.8523 6.10059 23.0713L7.51465 21.6572ZM21.6572 21.6572C22.4383 20.8762 23.7043 20.8762 24.4854 21.6572L25.8994 23.0713C26.6804 23.8523 26.6804 25.1184 25.8994 25.8994C25.1184 26.6804 23.8523 26.6804 23.0713 25.8994L21.6572 24.4854C20.8762 23.7043 20.8762 22.4383 21.6572 21.6572ZM16 9C19.866 9 23 12.134 23 16C23 19.866 19.866 23 16 23C12.134 23 9 19.866 9 16C9 12.134 12.134 9 16 9ZM6 14C7.10457 14 8 14.8954 8 16C7.99999 17.1046 7.10456 18 6 18H4C2.89544 18 2.00001 17.1046 2 16C2 14.8954 2.89543 14 4 14H6ZM28 14C29.1046 14 30 14.8954 30 16C30 17.1046 29.1046 18 28 18H26C24.8954 18 24 17.1046 24 16C24 14.8954 24.8954 14 26 14H28ZM6.10059 6.10059C6.88162 5.31955 8.14766 5.31959 8.92871 6.10059L10.3428 7.51465C11.1238 8.2957 11.1238 9.56172 10.3428 10.3428C9.56172 11.1238 8.2957 11.1238 7.51465 10.3428L6.10059 8.92871C5.31959 8.14766 5.31955 6.88162 6.10059 6.10059ZM23.0713 6.10059C23.8523 5.31961 25.1184 5.31956 25.8994 6.10059C26.6804 6.88161 26.6804 8.14766 25.8994 8.92871L24.4854 10.3428C23.7043 11.1238 22.4383 11.1238 21.6572 10.3428C20.8762 9.56173 20.8762 8.2957 21.6572 7.51465L23.0713 6.10059ZM16 2C17.1046 2 18 2.89543 18 4V6C18 7.10456 17.1046 8 16 8C14.8954 8 14 7.10456 14 6V4C14 2.89543 14.8954 2 16 2Z"
+                              Fill="{DynamicResource IconColor}" 
+                              Stretch="Uniform"
+                              Visibility="Visible"/>
+                            <Path x:Name="HelpMoonIcon" 
+                              Data="M15.4287 3C22.9245 3.0001 29.001 8.82032 29.001 16C29.001 23.1797 22.9245 28.9999 15.4287 29C9.87521 29 5.10146 25.8049 3 21.2295C4.87414 22.9443 7.41154 23.9999 10.208 24C15.974 24 20.6484 19.5229 20.6484 14C20.6484 8.47711 15.974 4 10.208 4C10.2051 4 10.2021 4 10.1992 4C11.8086 3.35581 13.5754 3 15.4287 3Z" 
+                              Fill="{DynamicResource IconColor}" 
+                              Stretch="Uniform"
+                              Visibility="Collapsed"/>
+                        </Grid>
+                    </Button>
+                    <Button Background="Transparent" BorderThickness="0" Width="32" Height="32" Margin="5,0" Cursor="Hand">
+                    <TextBlock Text="RU" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource PrimaryText}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                 </Button>
             </StackPanel>
         </Grid>
@@ -121,11 +156,11 @@
                 <!-- Блок 1 -->
                 <TextBlock Text="Что такое YourCrab?" FontSize="16" FontWeight="Bold" Margin="0,0,0,2"/>
                 <TextBlock Text="YourCrab это Ваш удобный инструмент для скачивания видео, аудио и других материалов с YouTube." 
-                           FontSize="12" TextWrapping="Wrap" Foreground="LightGray" Margin="0,0,0,15" LineHeight="20"/>
+                           FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryText}" Margin="0,0,0,15" LineHeight="20"/>
 
                 <!-- Блок 2 -->
                 <TextBlock Text="Как пользоваться?" FontSize="16" FontWeight="Bold" Margin="0,0,0,2"/>
-                <TextBlock TextWrapping="Wrap" Foreground="LightGray" FontSize="12" Margin="0,0,0,15" LineHeight="20">
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SecondaryText}" FontSize="12" Margin="0,0,0,15" LineHeight="20">
                     1. Вставьте ссылку на видео в верхнее поле и нажмите лупу.<LineBreak/>
                     2. Дождитесь загрузки информации.<LineBreak/>
                     3. Выберите нужные параметры (формат, качество, язык).<LineBreak/>
@@ -134,7 +169,7 @@
 
                 <!-- Блок 3 -->
                 <TextBlock Text="Что можно скачать?" FontSize="16" FontWeight="Bold" Margin="0,0,0,2"/>
-                <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="LightGray" Margin="0,0,0,15" LineHeight="20">
+                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SecondaryText}" Margin="0,0,0,15" LineHeight="20">
                     • <Run Text="Видео:" FontWeight="Bold"/> MP4/WebM, разрешение до 4K с любой аудиодорожкой или без неё.<LineBreak/>
                     • <Run Text="Аудио:" FontWeight="Bold"/> MP3 (конвертация) или оригинальный M4A/Opus. Выбор языка и битрейта.<LineBreak/>
                     • <Run Text="Обложка:" FontWeight="Bold"/> JPG/PNG в любом доступном разрешении.<LineBreak/>
@@ -143,7 +178,7 @@
 
                 <!-- Блок 4 -->
                 <TextBlock Text="Частые проблемы" FontSize="16" FontWeight="Bold" Margin="0,0,0,2"/>
-                <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="LightGray" Margin="0,0,0,15" LineHeight="22">
+                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SecondaryText}" Margin="0,0,0,15" LineHeight="22">
                     • <Run Text="Ошибка JS Runtime:" FontWeight="Bold"/> Убедитесь, что файл deno.exe лежит в папке tools.
                 </TextBlock>
 

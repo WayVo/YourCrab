@@ -13,10 +13,14 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
 using Xceed.Words.NET;
 using YoutubeDLSharp;
 using YoutubeDLSharp.Metadata;
 using YoutubeDLSharp.Options;
+using static System.Net.WebRequestMethods;
+using File = System.IO.File;
+using Path = System.IO.Path;
 
 namespace YoutubeVideoGrabber
 {
@@ -29,6 +33,8 @@ namespace YoutubeVideoGrabber
         private List<AudioTrackOption> _allAudioTracks = new();
 
         private readonly Dictionary<Button, CancellationTokenSource> _activeDownloads = new();
+
+        private bool _isDarkTheme = true;
 
         public MainWindow()
         {
@@ -43,6 +49,32 @@ namespace YoutubeVideoGrabber
             };
 
             ShowEmptyState();
+            App.ThemeChanged += UpdateThemeIcon;
+        }
+
+        private void ThemeToggleButton_Click(object sender, RoutedEventArgs e)
+        {
+            App.ToggleTheme();
+        }
+
+        public void UpdateThemeIcon()
+        {
+            if (App.IsDarkTheme)
+            {
+                SunIcon.Visibility = Visibility.Visible;
+                MoonIcon.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                SunIcon.Visibility = Visibility.Collapsed;
+                MoonIcon.Visibility = Visibility.Visible;
+            }
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            App.ThemeChanged -= UpdateThemeIcon;
+            base.OnClosed(e);
         }
 
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -168,7 +200,7 @@ namespace YoutubeVideoGrabber
             AnimateBackground((Color)ColorConverter.ConvertFromString("#313131"));
             StopSpinner();
 
-            PreviewImage.BeginAnimation(UIElement.OpacityProperty, null); // Сброс анимации
+            PreviewImage.BeginAnimation(UIElement.OpacityProperty, null);
             PreviewImage.Opacity = 0;
             PreviewImage.Visibility = Visibility.Collapsed;
 
@@ -184,9 +216,7 @@ namespace YoutubeVideoGrabber
 
             TitleTextBlock.Text = "Начните поиск YouTube видео";
             AuthorTextBlock.Text = "Вставьте ссылку на видео в текстовое поле";
-            AuthorTextBlock.Foreground = Brushes.White;
             DurationTextBlock.Text = "также можно скачать аудио и обложку";
-            DurationTextBlock.Foreground = Brushes.Gray;
 
             RightDownloadPanel.Visibility = Visibility.Collapsed;
         }
@@ -210,9 +240,7 @@ namespace YoutubeVideoGrabber
 
             TitleTextBlock.Text = "Загрузка...";
             AuthorTextBlock.Text = "...";
-            AuthorTextBlock.Foreground = Brushes.Gray;
             DurationTextBlock.Text = "...";
-            DurationTextBlock.Foreground = Brushes.Gray;
 
             RightDownloadPanel.Visibility = Visibility.Collapsed;
         }
@@ -309,9 +337,7 @@ namespace YoutubeVideoGrabber
 
             TitleTextBlock.Text = _currentVideoData.Title;
             AuthorTextBlock.Text = _currentVideoData.Uploader;
-            AuthorTextBlock.Foreground = Brushes.Gray;
             DurationTextBlock.Text = TimeSpan.FromSeconds(_currentVideoData.Duration ?? 0).ToString(@"hh\:mm\:ss");
-            DurationTextBlock.Foreground = Brushes.Gray;
 
             RightDownloadPanel.Visibility = Visibility.Visible;
             PopulateFormats();
@@ -1225,6 +1251,8 @@ namespace YoutubeVideoGrabber
                 FadeTo(ErrorHover, 0);
             }
         }
+
+
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
