@@ -656,18 +656,18 @@
 
             <!-- 1. ЛОГОТИП -->
             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,30,0" Height="32">
-                <Button x:Name="LogoButton" 
-            Background="Transparent" 
-            BorderThickness="0" 
-            Cursor="Hand" 
-            Margin="0,0,5,0"
-            PreviewMouseLeftButtonDown="LogoButton_MouseDown"
-            PreviewMouseLeftButtonUp="LogoButton_MouseUp"
-            MouseLeave="LogoButton_MouseUp">
+                <Button x:Name="LogoButton"
+                    Background="Transparent" 
+                    BorderThickness="0" 
+                    Cursor="Hand" 
+                    Margin="0,0,5,0"
+                    PreviewMouseLeftButtonDown="LogoButton_MouseDown"
+                    PreviewMouseLeftButtonUp="LogoButton_MouseUp"
+                    MouseLeave="LogoButton_MouseUp">
 
                     <Image x:Name="LogoImage" 
-               Width="32" Height="32" 
-               RenderTransformOrigin="0.5,0.5">
+                       Width="32" Height="32" 
+                       RenderTransformOrigin="0.5,0.5">
 
                         <Image.Style>
                             <Style TargetType="Image">
@@ -689,8 +689,10 @@
 
                     </Image>
                 </Button>
-
-                <TextBlock Text="YourCrab" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource PrimaryText}" VerticalAlignment="Center"/>
+                <Button Background="Transparent" BorderThickness="0" Cursor="Hand" Click="LogoButton_Click">
+                    <TextBlock Text="YourCrab" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource PrimaryText}" VerticalAlignment="Center"/>
+                </Button>
+               
             </StackPanel>
 
             <!-- 2. СТРОКА ПОИСКА -->

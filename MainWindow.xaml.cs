@@ -1307,5 +1307,19 @@ namespace YoutubeVideoGrabber
         {
 
         }
+
+        private void LogoButton_Click(object sender, RoutedEventArgs e)
+        {
+            _currentVideoData = null;
+            _currentErrorMessage = "";
+
+            UrlTextBox.Text = "";
+
+            UrlTextBox.Focus();
+
+            ResetDownloadUI();
+
+            ShowEmptyState();
+        }
     }
 }
