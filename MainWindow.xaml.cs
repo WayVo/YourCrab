@@ -209,7 +209,7 @@ namespace YoutubeVideoGrabber
                 _currentVideoData = info.Data;
                 ShowLoadedState();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 ShowErrorState("ErrorNetwork");
             }
