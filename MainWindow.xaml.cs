@@ -532,7 +532,7 @@ namespace YoutubeVideoGrabber
             if (uniqueExtensions.Any())
             {
                 VideoFormatCombo.SelectedIndex = 0;
-                VideoFormatCombo_SelectionChanged(null, null);
+                UpdateVideoQualities();
             }
 
             var audioFormats = new List<string> { "MP3" };
@@ -553,7 +553,7 @@ namespace YoutubeVideoGrabber
             AudioFormatCombo.ItemsSource = audioFormats;
             AudioFormatCombo.SelectedIndex = 0;
 
-            AudioFormatCombo_SelectionChanged(null, null);
+            UpdateAudioQualities();
 
             // --- НАСТРОЙКА ОБЛОЖКИ ---
 
@@ -625,14 +625,18 @@ namespace YoutubeVideoGrabber
 
         private void VideoFormatCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            UpdateVideoQualities();
+        }
+
+        private void UpdateVideoQualities()
+        {
             if (_currentVideoData == null || !(VideoFormatCombo.SelectedItem is string selectedExt)) return;
 
-            // 2. Все доступные разрешения для выбранного формата (без повторений)
             var uniqueHeights = _currentVideoData.Formats
                 .Where(f => f.VideoCodec != "none" && f.Extension == selectedExt && f.Height.HasValue)
-                .GroupBy(f => f.Height!.Value) // Группируем, чтобы убрать дубликаты (например, avc1 и vp9 в одном разрешении)
-                .Select(g => g.First())        // Берем первый попавшийся формат для этого разрешения
-                .OrderByDescending(f => f.Height!.Value) // Сортируем от лучшего к худшему
+                .GroupBy(f => f.Height!.Value)
+                .Select(g => g.First())
+                .OrderByDescending(f => f.Height!.Value)
                 .Select(f => new QualityOption
                 {
                     FormatId = f.FormatId,
@@ -644,19 +648,15 @@ namespace YoutubeVideoGrabber
 
             VideoQualityCombo.ItemsSource = uniqueHeights;
 
-            // 4. По умолчанию выбираем лучшее качество (первый элемент)
             if (uniqueHeights.Any())
                 VideoQualityCombo.SelectedIndex = 0;
 
-            // 3. Все доступные аудиодорожки (уникальные языки)
-            // 3. Все доступные аудиодорожки (уникальные языки)
             var uniqueAudioLangs = _currentVideoData.Formats
                 .Where(f => f.AudioCodec != "none")
                 .GroupBy(f => f.Language ?? "orig")
                 .Select(g => new
                 {
                     Lang = g.Key,
-                    // Проверяем, есть ли среди форматов этого языка пометка "original"
                     IsOriginal = g.Any(x => x.FormatNote?.ToLower().Contains("original") == true) || g.Key == "orig"
                 })
                 .ToList();
@@ -672,73 +672,67 @@ namespace YoutubeVideoGrabber
                 {
                     LanguageCode = track.Lang,
                     DisplayName = display,
-                    IsOriginal = track.IsOriginal // <--- Передаем флаг
+                    IsOriginal = track.IsOriginal
                 });
             }
 
-            // Добавляем опцию "Без звука" в начало списка
             var finalAudioOptions = new List<AudioTrackOption>
-{
-    new AudioTrackOption { IsNoAudio = true, DisplayName = "Без звука" }
-};
+    {
+        new AudioTrackOption { IsNoAudio = true, DisplayName = "Без звука" }
+    };
             finalAudioOptions.AddRange(audioOptions);
 
             VideoAudioTrackCombo.ItemsSource = finalAudioOptions;
 
-            // === УМНОЕ ВЫДЕЛЕНИЕ ПО УМОЛЧАНИЮ ===
-            // Ищем индекс оригинальной дорожки
             int originalIndex = finalAudioOptions.FindIndex(x => x.IsOriginal);
 
             if (originalIndex >= 0)
             {
-                // Если оригинал найден — выбираем его
                 VideoAudioTrackCombo.SelectedIndex = originalIndex;
             }
             else if (finalAudioOptions.Count > 1)
             {
-                // Если оригинала нет (редкость), берем первую аудиодорожку (индекс 1, т.к. 0 - это "Без звука")
                 VideoAudioTrackCombo.SelectedIndex = 1;
             }
             else
             {
-                // Если аудио вообще нет, выбираем "Без звука"
                 VideoAudioTrackCombo.SelectedIndex = 0;
             }
         }
 
         private void AudioFormatCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            UpdateAudioQualities();
+        }
+
+        private void UpdateAudioQualities()
+        {
             if (_currentVideoData == null || !(AudioFormatCombo.SelectedItem is string selectedFormat)) return;
 
-            // Если выбран MP3, то качать мы будем m4a (или webm), так как нативного mp3 нет.
-            // Мы ищем лучший источник звука.
             string sourceExtFilter = selectedFormat == "MP3" ? "m4a" : selectedFormat.ToLower();
 
-            // Если m4a нет, берем то, что есть
             var availableAudio = _currentVideoData.Formats.Where(f => f.AudioCodec != "none").ToList();
             if (sourceExtFilter == "m4a" && !availableAudio.Any(x => x.Extension == "m4a"))
             {
                 sourceExtFilter = availableAudio.FirstOrDefault()?.Extension ?? "m4a";
             }
 
-            // 2. Качества (битрейты) для выбранного формата
             var qualities = availableAudio
                 .Where(f => f.Extension == sourceExtFilter && f.AudioBitrate.HasValue)
-                .GroupBy(f => Math.Round(f.AudioBitrate!.Value)) // Группируем по округленному значению
+                .GroupBy(f => Math.Round(f.AudioBitrate!.Value))
                 .Select(g => g.First())
                 .OrderByDescending(f => f.AudioBitrate!.Value)
                 .Select(f => new QualityOption
                 {
                     FormatId = f.FormatId,
-                    Bitrate = (int)Math.Round(f.AudioBitrate!.Value), // <--- ОКРУГЛЯЕМ
-                    DisplayName = $"{(int)Math.Round(f.AudioBitrate!.Value)}kbps" // <--- ОКРУГЛЯЕМ
+                    Bitrate = (int)Math.Round(f.AudioBitrate!.Value),
+                    DisplayName = $"{(int)Math.Round(f.AudioBitrate!.Value)}kbps"
                 })
                 .ToList();
 
             AudioQualityCombo.ItemsSource = qualities;
-            if (qualities.Any()) AudioQualityCombo.SelectedIndex = 0; // Лучшее качество по умолчанию
+            if (qualities.Any()) AudioQualityCombo.SelectedIndex = 0;
 
-            // 3. Аудиодорожки (языки) для выбранного формата
             var uniqueLangs = availableAudio
                 .Where(f => f.Extension == sourceExtFilter)
                 .GroupBy(f => f.Language ?? "orig")
@@ -765,7 +759,6 @@ namespace YoutubeVideoGrabber
 
             AudioTrackCombo.ItemsSource = audioOptions;
 
-            // 4. Выделяем оригинальную дорожку по умолчанию
             int origIndex = audioOptions.FindIndex(x => x.IsOriginal);
             if (origIndex >= 0)
                 AudioTrackCombo.SelectedIndex = origIndex;
