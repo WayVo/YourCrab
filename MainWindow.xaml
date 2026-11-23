@@ -715,7 +715,7 @@
 
                     <!-- Кнопка поиска -->
                     <Button Grid.Column="1" Click="GetInfoButton_Click" 
-                    IsDefault="True" Background="#313131" BorderThickness="0" Cursor="Hand" Height="40" Margin="0" VerticalAlignment="Center">
+                    IsDefault="True" Background="#313131" BorderThickness="0" Cursor="Hand" Height="44" VerticalAlignment="Center">
                         <Button.Resources>
                             <!-- Переопределяем шаблон только для этой кнопки -->
                             <Style TargetType="Button">
@@ -723,7 +723,7 @@
                                     <Setter.Value>
                                         <ControlTemplate TargetType="Button">
                                             <Border Background="{TemplateBinding Background}" 
-                                CornerRadius="0,21,21,0">
+                                CornerRadius="0,24,24,0">
                                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Border>
                                         </ControlTemplate>
@@ -815,31 +815,36 @@
             <StackPanel Grid.Column="1" x:Name="RightDownloadPanel" Visibility="Visible">
                 <!-- ... (Строки Видео и Аудио остаются без изменений из прошлого ответа) ... -->
                 <!-- СТРОКА 1: Видео + Аудио -->
-                <Grid x:Name="VideoRow" Visibility="Collapsed" Margin="0,0,0,6">
+                <Grid x:Name="VideoRow" Visibility="Visible" Margin="0,0,0,6">
                     <Grid Height="30">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="45"/>
-                            <ColumnDefinition Width="59*"/>
-                            <ColumnDefinition Width="6*"/>
-                            <ColumnDefinition Width="35"/>
-                            <ColumnDefinition Width="60"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Image x:Name="VideoIcon" Source="{StaticResource videoIcon}" Grid.Column="0" Width="30" Height="30" Stretch="Uniform" Margin="8,0,7,0"/>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Grid.ColumnSpan="2">
-                            <ComboBox x:Name="VideoFormatCombo" Width="54" Margin="0,0,5,0" SelectionChanged="VideoFormatCombo_SelectionChanged"/>
-                            <ComboBox x:Name="VideoQualityCombo" Width="78" Margin="0,0,5,0"/>
-                            <ComboBox x:Name="VideoAudioTrackCombo" Width="54" Margin="0,0,5,0"/>
-                        </StackPanel>
+                        <Image x:Name="VideoIcon" Source="{StaticResource videoIcon}" Grid.Column="0" Width="30" Height="30" Stretch="Uniform" Margin="8,0,4,0"/>
+                        <Grid Grid.Column="1" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
 
-                        <Button Grid.Column="3" Background="Transparent"
-                            BorderThickness="0" Cursor="Hand" ToolTip="Скачать видео" Margin="5,0,5,0"
+                            <ComboBox x:Name="VideoFormatCombo" Grid.Column="0" MaxWidth="60" SelectionChanged="VideoFormatCombo_SelectionChanged"/>
+                            <ComboBox x:Name="VideoQualityCombo" Grid.Column="1" MaxWidth="70"/>
+                            <ComboBox x:Name="VideoAudioTrackCombo" Grid.Column="2" MaxWidth="50"/>
+                        </Grid>
+
+                        <Button Grid.Column="2" Background="Transparent"
+                            BorderThickness="0" Cursor="Hand" ToolTip="Скачать видео" Margin="4,0,4,0"
                             Style="{StaticResource IconButtonStyle}"
                             Click="DownloadVideoButton_Click">
                             <Path Data="M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM22.4004 21.333C22.9893 21.3332 23.4668 21.8114 23.4668 22.4004C23.4666 22.9892 22.9892 23.4666 22.4004 23.4668H9.59961C9.01082 23.4666 8.53341 22.9892 8.5332 22.4004C8.5332 21.8114 9.01068 21.3332 9.59961 21.333H22.4004ZM16 6.40039C17.1782 6.40039 18.1337 7.35506 18.1338 8.5332V14.2539L19.5234 12.8643C20.1482 12.2397 21.1613 12.2398 21.7861 12.8643C22.4109 13.489 22.4108 14.5021 21.7861 15.127L17.2607 19.6533C16.9415 19.9724 16.5208 20.1261 16.1025 20.1191C15.6843 20.1261 15.2635 19.9724 14.9443 19.6533L10.4189 15.127C9.79435 14.5021 9.79419 13.489 10.4189 12.8643C11.0437 12.2397 12.0569 12.2397 12.6816 12.8643L13.8662 14.0488V8.5332C13.8663 7.35506 14.8218 6.40039 16 6.40039Z"
                                   Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                   Width="24" Height="24" Stretch="Uniform"/>
                         </Button>
-                        <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
                             <ProgressBar x:Name="VideoProgressBar" Style="{StaticResource CircularProgressBar}" Width="24" Height="24" Value="0"/>
                             <TextBlock x:Name="VideoProgressText" Text="0%" 
                        Foreground="{DynamicResource PrimaryText}" FontSize="12" FontWeight="Bold" 
@@ -849,23 +854,29 @@
                 </Grid>
 
                 <!-- СТРОКА 2: Аудио -->
-                <Grid x:Name="AudioRow" Visibility="Collapsed" Margin="0,0,0,6">
+                <Grid x:Name="AudioRow" Visibility="Visible" Margin="0,0,0,6">
                     <Grid Height="30">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="45"/>
+                            <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="35"/>
-                            <ColumnDefinition Width="60"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Image x:Name="AudioIcon" Source="{StaticResource audioIcon}" Grid.Column="0" Width="30" Height="30" Stretch="Uniform"/>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <ComboBox x:Name="AudioFormatCombo" Width="54" Margin="0,0,5,0" SelectionChanged="AudioFormatCombo_SelectionChanged">
-                            </ComboBox>
-                            <ComboBox x:Name="AudioQualityCombo" Width="78" Margin="0,0,5,0"/>
-                            <ComboBox x:Name="AudioTrackCombo" Width="54" Margin="0,0,0,0"/>
-                        </StackPanel>
+                        <Image x:Name="AudioIcon" Source="{StaticResource audioIcon}" Grid.Column="0" Width="30" Height="30" Stretch="Uniform" Margin="8,0,4,0"/>
+                        <Grid Grid.Column="1" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
 
-                        <Button Grid.Column="2" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Скачать видео" 
+                            <ComboBox x:Name="AudioFormatCombo" Grid.Column="0" MaxWidth="60" SelectionChanged="AudioFormatCombo_SelectionChanged"/>
+                            <ComboBox x:Name="AudioQualityCombo" Grid.Column="1" MaxWidth="70"/>
+                            <ComboBox x:Name="AudioTrackCombo" Grid.Column="2" MaxWidth="50"/>
+                        </Grid>
+
+                        <Button Grid.Column="2" Background="Transparent" BorderThickness="0" Margin="4,0,4,0"
+                            Cursor="Hand" ToolTip="Скачать видео" 
                             Style="{StaticResource IconButtonStyle}"
                             Click="DownloadAudioButton_Click">
                             <Path Data="M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM22.4004 21.333C22.9893 21.3332 23.4668 21.8114 23.4668 22.4004C23.4666 22.9892 22.9892 23.4666 22.4004 23.4668H9.59961C9.01082 23.4666 8.53341 22.9892 8.5332 22.4004C8.5332 21.8114 9.01068 21.3332 9.59961 21.333H22.4004ZM16 6.40039C17.1782 6.40039 18.1337 7.35506 18.1338 8.5332V14.2539L19.5234 12.8643C20.1482 12.2397 21.1613 12.2398 21.7861 12.8643C22.4109 13.489 22.4108 14.5021 21.7861 15.127L17.2607 19.6533C16.9415 19.9724 16.5208 20.1261 16.1025 20.1191C15.6843 20.1261 15.2635 19.9724 14.9443 19.6533L10.4189 15.127C9.79435 14.5021 9.79419 13.489 10.4189 12.8643C11.0437 12.2397 12.0569 12.2397 12.6816 12.8643L13.8662 14.0488V8.5332C13.8663 7.35506 14.8218 6.40039 16 6.40039Z"
@@ -882,20 +893,25 @@
                 </Grid>
 
                 <!-- СТРОКА 3: Обложка -->
-                <Grid x:Name="ThumbRow" Visibility="Collapsed" Margin="0,0,0,6">
+                <Grid x:Name="ThumbRow" Visibility="Visible" Margin="0,0,0,6">
                     <Grid Height="30">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="45"/>
+                            <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="35"/>
-                            <ColumnDefinition Width="60"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Image x:Name="ThumbIcon" Source="{StaticResource thumbIcon}" Grid.Column="0" Width="30" Height="30" Stretch="Uniform"/>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <ComboBox x:Name="ThumbFormatCombo" Width="54" Margin="0,0,5,0"/>
-                            <ComboBox x:Name="ThumbQualityCombo" Width="78" Margin="0,0,5,0"/>
-                        </StackPanel>
-                        <Button Grid.Column="2" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Скачать обложку"
+                        <Image x:Name="ThumbIcon" Source="{StaticResource thumbIcon}" Grid.Column="0" Width="30" Height="30" Stretch="Uniform" Margin="8,0,4,0"/>
+                        <Grid Grid.Column="1" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="ThumbFormatCombo" Grid.Column="0" MaxWidth="60"/>
+                            <ComboBox x:Name="ThumbQualityCombo" Grid.Column="1" MaxWidth="120"/>
+                        </Grid>
+                        <Button Grid.Column="2" Background="Transparent" BorderThickness="0" Margin="4,0,4,0"
+                            Cursor="Hand" ToolTip="Скачать обложку"
                             Style="{StaticResource IconButtonStyle}"
                             Click="DownloadThumbButton_Click">
                             <Path Data="M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM22.4004 21.333C22.9893 21.3332 23.4668 21.8114 23.4668 22.4004C23.4666 22.9892 22.9892 23.4666 22.4004 23.4668H9.59961C9.01082 23.4666 8.53341 22.9892 8.5332 22.4004C8.5332 21.8114 9.01068 21.3332 9.59961 21.333H22.4004ZM16 6.40039C17.1782 6.40039 18.1337 7.35506 18.1338 8.5332V14.2539L19.5234 12.8643C20.1482 12.2397 21.1613 12.2398 21.7861 12.8643C22.4109 13.489 22.4108 14.5021 21.7861 15.127L17.2607 19.6533C16.9415 19.9724 16.5208 20.1261 16.1025 20.1191C15.6843 20.1261 15.2635 19.9724 14.9443 19.6533L10.4189 15.127C9.79435 14.5021 9.79419 13.489 10.4189 12.8643C11.0437 12.2397 12.0569 12.2397 12.6816 12.8643L13.8662 14.0488V8.5332C13.8663 7.35506 14.8218 6.40039 16 6.40039Z"
@@ -912,21 +928,26 @@
                 </Grid>
 
                 <!-- СТРОКА 4: Транскрипт -->
-                <Grid x:Name="TranRow" Visibility="Collapsed" Margin="0,0,0,6">
+                <Grid x:Name="TranRow" Visibility="Visible" Margin="0,0,0,6">
                     <Grid Height="30">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="45"/>
+                            <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="35"/>
-                            <ColumnDefinition Width="60"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Image x:Name="TranIcon" Source="{StaticResource tranIcon}" Grid.Column="0" Width="30" Height="30" Stretch="Uniform"/>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <ComboBox x:Name="TranFormatCombo" Width="54" Margin="0,0,5,0"/>
-                            <ComboBox x:Name="TranLanguageCombo" Width="78" Margin="0,0,5,0"/>
-                        </StackPanel>
+                        <Image x:Name="TranIcon" Source="{StaticResource tranIcon}" Grid.Column="0" Width="30" Height="30" Margin="8,0,4,0" Stretch="Uniform"/>
+                        <Grid Grid.Column="1" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="TranFormatCombo" Grid.Column="0" MaxWidth="80"/>
+                            <ComboBox x:Name="TranLanguageCombo" Grid.Column="1" MaxWidth="80"/>
+                        </Grid>
 
-                        <Button Grid.Column="2" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Скачать транскрипцию"
+                        <Button Grid.Column="2" Background="Transparent" BorderThickness="0" Margin="4,0,4,0"
+                            Cursor="Hand" ToolTip="Скачать транскрипцию"
                             Style="{StaticResource IconButtonStyle}"
                             Click="DownloadTranButton_Click">
                             <Path Data="M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM22.4004 21.333C22.9893 21.3332 23.4668 21.8114 23.4668 22.4004C23.4666 22.9892 22.9892 23.4666 22.4004 23.4668H9.59961C9.01082 23.4666 8.53341 22.9892 8.5332 22.4004C8.5332 21.8114 9.01068 21.3332 9.59961 21.333H22.4004ZM16 6.40039C17.1782 6.40039 18.1337 7.35506 18.1338 8.5332V14.2539L19.5234 12.8643C20.1482 12.2397 21.1613 12.2398 21.7861 12.8643C22.4109 13.489 22.4108 14.5021 21.7861 15.127L17.2607 19.6533C16.9415 19.9724 16.5208 20.1261 16.1025 20.1191C15.6843 20.1261 15.2635 19.9724 14.9443 19.6533L10.4189 15.127C9.79435 14.5021 9.79419 13.489 10.4189 12.8643C11.0437 12.2397 12.0569 12.2397 12.6816 12.8643L13.8662 14.0488V8.5332C13.8663 7.35506 14.8218 6.40039 16 6.40039Z"
@@ -943,21 +964,26 @@
                 </Grid>
 
                 <!-- СТРОКА 5: Субтитры -->
-                <Grid x:Name="SubRow" Visibility="Collapsed" Margin="0,0,0,6">
+                <Grid x:Name="SubRow" Visibility="Visible" Margin="0,0,0,6">
                     <Grid Height="30">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="45"/>
+                            <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="35"/>
-                            <ColumnDefinition Width="60"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Image x:Name="SubIcon" Source="{StaticResource subIcon}" Grid.Column="0" Width="30" Height="30" Stretch="Uniform"/>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <ComboBox x:Name="SubFormatCombo" Width="54" Margin="0,0,5,0"/>
-                            <ComboBox x:Name="SubLanguageCombo" Width="78" Margin="0,0,5,0"/>
-                        </StackPanel>
+                        <Image x:Name="SubIcon" Source="{StaticResource subIcon}" Grid.Column="0" Width="30" Height="30" Margin="8,0,4,0" Stretch="Uniform"/>
+                        <Grid Grid.Column="1" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="SubFormatCombo" Grid.Column="0" MaxWidth="80"/>
+                            <ComboBox x:Name="SubLanguageCombo" Grid.Column="1" MaxWidth="80"/>
+                        </Grid>
 
-                        <Button Grid.Column="2" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Скачать субтитры"
+                        <Button Grid.Column="2" Background="Transparent" BorderThickness="0" Margin="4,0,4,0"
+                            Cursor="Hand" ToolTip="Скачать субтитры"
                             Style="{StaticResource IconButtonStyle}"
                             Click="DownloadSubButton_Click">
                             <Path Data="M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM22.4004 21.333C22.9893 21.3332 23.4668 21.8114 23.4668 22.4004C23.4666 22.9892 22.9892 23.4666 22.4004 23.4668H9.59961C9.01082 23.4666 8.53341 22.9892 8.5332 22.4004C8.5332 21.8114 9.01068 21.3332 9.59961 21.333H22.4004ZM16 6.40039C17.1782 6.40039 18.1337 7.35506 18.1338 8.5332V14.2539L19.5234 12.8643C20.1482 12.2397 21.1613 12.2398 21.7861 12.8643C22.4109 13.489 22.4108 14.5021 21.7861 15.127L17.2607 19.6533C16.9415 19.9724 16.5208 20.1261 16.1025 20.1191C15.6843 20.1261 15.2635 19.9724 14.9443 19.6533L10.4189 15.127C9.79435 14.5021 9.79419 13.489 10.4189 12.8643C11.0437 12.2397 12.0569 12.2397 12.6816 12.8643L13.8662 14.0488V8.5332C13.8663 7.35506 14.8218 6.40039 16 6.40039Z"
