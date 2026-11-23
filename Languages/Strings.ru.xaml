@@ -1,0 +1,43 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <sys:String x:Key="SearchPlaceholder">https://www.youtube.com/watch?v=...</sys:String>
+    <sys:String x:Key="EmptyTitle">Начните поиск YouTube видео</sys:String>
+    <sys:String x:Key="EmptyAuthor">Вставьте ссылку в текстовое поле</sys:String>
+    <sys:String x:Key="EmptyDuration">также можно скачать аудио, обложку и субтитры</sys:String>
+    <sys:String x:Key="LoadingText">Загрузка...</sys:String>
+
+    <sys:String x:Key="BtnDownloadVideo">Скачать видео</sys:String>
+    <sys:String x:Key="BtnHelp">Справка</sys:String>
+    <sys:String x:Key="LangCode">RU</sys:String>
+
+    <sys:String x:Key="ErrorTitle">Ошибка загрузки</sys:String>
+    <sys:String x:Key="ErrorDefault">Произошла неизвестная ошибка</sys:String>
+    <sys:String x:Key="ErrorNotFound">Не удалось найти видео. Проверьте ссылку.</sys:String>
+    <sys:String x:Key="ErrorNetwork">Проблема с интернет-соединением.</sys:String>
+    <sys:String x:Key="ErrorAgeRestricted">Видео имеет возрастные ограничения.</sys:String>
+    <sys:String x:Key="ErrorPrivate">Видео является приватным или удалено.</sys:String>
+    <sys:String x:Key="ErrorEmptyUrl">Пожалуйста, вставьте ссылку на видео.</sys:String>
+
+    <sys:String x:Key="HelpWindowTitle">Справочник</sys:String>
+    <sys:String x:Key="HelpBackBtn">Назад</sys:String>
+
+    <sys:String x:Key="HelpH1">Что такое YourCrab?</sys:String>
+    <sys:String x:Key="HelpT1">YourCrab это Ваш удобный инструмент для скачивания видео, аудио и других материалов с YouTube.</sys:String>
+
+    <sys:String x:Key="HelpH2">Как пользоваться?</sys:String>
+    <sys:String x:Key="HelpT2" xml:space="preserve">1. Вставьте ссылку на видео в верхнее поле и нажмите лупу.
+2. Дождитесь загрузки информации.
+3. Выберите нужные параметры (формат, качество, язык).
+4. Скачайте файл.</sys:String>
+
+    <sys:String x:Key="HelpH3">Что можно скачать?</sys:String>
+    <sys:String x:Key="HelpT3" xml:space="preserve">• Видео: MP4/WebM, разрешение до 4K с любой аудиодорожкой или без неё.
+• Аудио: MP3 (конвертация) или оригинальный M4A/Opus. Выбор языка и битрейта.
+• Обложка: JPG/PNG в любом доступном разрешении.
+• Текст и субтитры: Транскрипция в TXT/PDF/DOCX/MD или субтитры в SRT/VTT/ASS/LRC.</sys:String>
+
+    <sys:String x:Key="HelpH4">Частые проблемы</sys:String>
+    <sys:String x:Key="HelpT4" xml:space="preserve">• Ошибка JS Runtime: Убедитесь, что файл deno.exe лежит в папке tools.</sys:String>
+</ResourceDictionary>

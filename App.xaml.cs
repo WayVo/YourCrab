@@ -14,8 +14,9 @@ namespace YoutubeVideoGrabber
     public partial class App : Application
     {
         public static bool IsDarkTheme { get; private set; } = true;
-
         public static event Action? ThemeChanged;
+        public static bool IsRussian { get; private set; } = true;
+        public static event Action? LanguageChanged;
 
         public static void ToggleTheme()
         {
@@ -38,6 +39,30 @@ namespace YoutubeVideoGrabber
             }
 
             ThemeChanged?.Invoke();
+        }
+
+        public static void ToggleLanguage()
+        {
+            IsRussian = !IsRussian;
+
+            string langPath = IsRussian ? "Languages/Strings.ru.xaml" : "Languages/Strings.en.xaml";
+            var newLang = new ResourceDictionary { Source = new Uri(langPath, UriKind.Relative) };
+
+            var appResources = Current.Resources.MergedDictionaries;
+
+            var oldLang = appResources.FirstOrDefault(d => d.Source != null && d.Source.OriginalString.Contains("Strings."));
+
+            if (oldLang != null)
+            {
+                int index = appResources.IndexOf(oldLang);
+                appResources[index] = newLang;
+            }
+            else
+            {
+                appResources.Add(newLang);
+            }
+
+            LanguageChanged?.Invoke();
         }
     }
 }

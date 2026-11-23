@@ -28,6 +28,8 @@ namespace YoutubeVideoGrabber
     {
         private readonly YoutubeDL _ytdl;
         private VideoData? _currentVideoData;
+        private string _currentErrorMessage = "";
+        private string _currentErrorKey = "ErrorDefault";
 
         private List<QualityOption> _allVideoQualities = new();
         private List<AudioTrackOption> _allAudioTracks = new();
@@ -50,6 +52,7 @@ namespace YoutubeVideoGrabber
 
             ShowEmptyState();
             App.ThemeChanged += UpdateThemeIcon;
+            App.LanguageChanged += UpdateLanguageUI;
         }
 
         private void ThemeToggleButton_Click(object sender, RoutedEventArgs e)
@@ -71,9 +74,40 @@ namespace YoutubeVideoGrabber
             }
         }
 
+        private void LanguageButton_Click(object sender, RoutedEventArgs e)
+        {
+            App.ToggleLanguage();
+        }
+
+        public void UpdateLanguageUI()
+        {
+            if (CenterIconContainer.Visibility == Visibility.Visible)
+            {
+                if (SmileyContainer.Visibility == Visibility.Visible)
+                {
+                    TitleTextBlock.Text = (string)Application.Current.FindResource("EmptyTitle");
+                    AuthorTextBlock.Text = (string)Application.Current.FindResource("EmptyAuthor");
+                    DurationTextBlock.Text = (string)Application.Current.FindResource("EmptyDuration");
+                }
+                else if (LoadingIcon.Visibility == Visibility.Visible)
+                {
+                    TitleTextBlock.Text = (string)Application.Current.FindResource("LoadingText");
+                    AuthorTextBlock.Text = "...";
+                    DurationTextBlock.Text = "...";
+                }
+                else if (ErrorContainer.Visibility == Visibility.Visible)
+                {
+                    TitleTextBlock.Text = (string)Application.Current.FindResource("ErrorTitle");
+                    AuthorTextBlock.Text = GetTranslatedError(_currentErrorKey);
+                    DurationTextBlock.Text = "";
+                }
+            }
+        }
+
         protected override void OnClosed(EventArgs e)
         {
             App.ThemeChanged -= UpdateThemeIcon;
+            App.LanguageChanged -= UpdateLanguageUI;
             base.OnClosed(e);
         }
 
@@ -145,7 +179,7 @@ namespace YoutubeVideoGrabber
             // Проверка на пустоту или плейсхолдер
             if (string.IsNullOrWhiteSpace(url) || url == "https://www.youtube.com")
             {
-                MessageBox.Show("Пожалуйста, вставьте ссылку на видео.");
+                MessageBox.Show((string)Application.Current.FindResource("ErrorEmptyUrl"));
                 return;
             }
 
@@ -158,7 +192,14 @@ namespace YoutubeVideoGrabber
 
                 if (!info.Success)
                 {
-                    ShowErrorState("Не удалось найти видео");
+                    var err = string.Join("\n", info.ErrorOutput ?? Array.Empty<string>());
+
+                    if (err.Contains("Private video") || err.Contains("Video unavailable"))
+                        ShowErrorState("ErrorPrivate");
+                    else if (err.Contains("age") || err.Contains("Sign in to confirm"))
+                        ShowErrorState("ErrorAgeRestricted"); 
+                    else
+                        ShowErrorState("ErrorNotFound");
                     return;
                 }
 
@@ -167,8 +208,7 @@ namespace YoutubeVideoGrabber
             }
             catch (Exception ex)
             {
-                ShowErrorState("Произошла ошибка при загрузке");
-                MessageBox.Show($"Ошибка при поиске: {ex.Message}");
+                ShowErrorState("ErrorNetwork");
             }
         }
 
@@ -214,9 +254,9 @@ namespace YoutubeVideoGrabber
             SmileyNormal.Opacity = 1;
             SmileyHover.Opacity = 0;
 
-            TitleTextBlock.Text = "Начните поиск YouTube видео";
-            AuthorTextBlock.Text = "Вставьте ссылку на видео в текстовое поле";
-            DurationTextBlock.Text = "также можно скачать аудио и обложку";
+            TitleTextBlock.Text = (string)Application.Current.FindResource("EmptyTitle");
+            AuthorTextBlock.Text = (string)Application.Current.FindResource("EmptyAuthor");
+            DurationTextBlock.Text = (string)Application.Current.FindResource("EmptyDuration");
 
             RightDownloadPanel.Visibility = Visibility.Collapsed;
         }
@@ -238,15 +278,17 @@ namespace YoutubeVideoGrabber
 
             StartSpinner();
 
-            TitleTextBlock.Text = "Загрузка...";
+            TitleTextBlock.Text = (string)Application.Current.FindResource("LoadingText");
             AuthorTextBlock.Text = "...";
             DurationTextBlock.Text = "...";
 
             RightDownloadPanel.Visibility = Visibility.Collapsed;
         }
 
-        private void ShowErrorState(string errorMessage = "Ошибка загрузки")
+        private void ShowErrorState(string errorKey = "ErrorDefault")
         {
+            _currentErrorKey = errorKey;
+
             AnimateBackground((Color)ColorConverter.ConvertFromString("#313131"));
             StopSpinner();
 
@@ -264,11 +306,18 @@ namespace YoutubeVideoGrabber
             ErrorNormal.Opacity = 1;
             ErrorHover.Opacity = 0;
 
-            TitleTextBlock.Text = errorMessage;
-            AuthorTextBlock.Text = "";
+            TitleTextBlock.Text = (string)Application.Current.FindResource("ErrorTitle");
+            AuthorTextBlock.Text = GetTranslatedError(_currentErrorKey);
             DurationTextBlock.Text = "";
 
             RightDownloadPanel.Visibility = Visibility.Collapsed;
+        }
+
+        private string GetTranslatedError(string keyOrText)
+        {
+            if (Application.Current.TryFindResource(keyOrText) is string translated)
+                return translated;
+            return keyOrText;
         }
 
         private void StartSpinner()

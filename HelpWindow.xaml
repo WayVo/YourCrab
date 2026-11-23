@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:YoutubeVideoGrabber"
         mc:Ignorable="d"
-        Title="Справочник" Height="600" Width="700"
+        Title="{DynamicResource HelpWindowTitle}" Height="600" Width="700"
         Icon="/images/yourcrab_icon.ico"
         Background="{DynamicResource AppBackground}" Foreground="{DynamicResource PrimaryText}"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
@@ -131,20 +131,20 @@
                     <Button x:Name="ThemeToggleButton" Click="ThemeToggleButton_Click" BorderThickness="0" Background="Transparent"
                         Width="32" Height="32" Margin="5,0" ToolTip="Сменить тему">
                         <Grid>
-                            <Path x:Name="HelpSunIcon" 
+                            <Path x:Name="SunIcon" 
                               Data="M16 24C17.1046 24 18 24.8954 18 26V28C18 29.1046 17.1046 30 16 30C14.8954 30 14 29.1046 14 28V26C14 24.8954 14.8954 24 16 24ZM7.51465 21.6572C8.2957 20.8762 9.56173 20.8762 10.3428 21.6572C11.1238 22.4383 11.1238 23.7043 10.3428 24.4854L8.92871 25.8994C8.14766 26.6804 6.88161 26.6804 6.10059 25.8994C5.31956 25.1184 5.31961 23.8523 6.10059 23.0713L7.51465 21.6572ZM21.6572 21.6572C22.4383 20.8762 23.7043 20.8762 24.4854 21.6572L25.8994 23.0713C26.6804 23.8523 26.6804 25.1184 25.8994 25.8994C25.1184 26.6804 23.8523 26.6804 23.0713 25.8994L21.6572 24.4854C20.8762 23.7043 20.8762 22.4383 21.6572 21.6572ZM16 9C19.866 9 23 12.134 23 16C23 19.866 19.866 23 16 23C12.134 23 9 19.866 9 16C9 12.134 12.134 9 16 9ZM6 14C7.10457 14 8 14.8954 8 16C7.99999 17.1046 7.10456 18 6 18H4C2.89544 18 2.00001 17.1046 2 16C2 14.8954 2.89543 14 4 14H6ZM28 14C29.1046 14 30 14.8954 30 16C30 17.1046 29.1046 18 28 18H26C24.8954 18 24 17.1046 24 16C24 14.8954 24.8954 14 26 14H28ZM6.10059 6.10059C6.88162 5.31955 8.14766 5.31959 8.92871 6.10059L10.3428 7.51465C11.1238 8.2957 11.1238 9.56172 10.3428 10.3428C9.56172 11.1238 8.2957 11.1238 7.51465 10.3428L6.10059 8.92871C5.31959 8.14766 5.31955 6.88162 6.10059 6.10059ZM23.0713 6.10059C23.8523 5.31961 25.1184 5.31956 25.8994 6.10059C26.6804 6.88161 26.6804 8.14766 25.8994 8.92871L24.4854 10.3428C23.7043 11.1238 22.4383 11.1238 21.6572 10.3428C20.8762 9.56173 20.8762 8.2957 21.6572 7.51465L23.0713 6.10059ZM16 2C17.1046 2 18 2.89543 18 4V6C18 7.10456 17.1046 8 16 8C14.8954 8 14 7.10456 14 6V4C14 2.89543 14.8954 2 16 2Z"
                               Fill="{DynamicResource IconColor}" 
                               Stretch="Uniform"
                               Visibility="Visible"/>
-                            <Path x:Name="HelpMoonIcon" 
+                            <Path x:Name="MoonIcon" 
                               Data="M15.4287 3C22.9245 3.0001 29.001 8.82032 29.001 16C29.001 23.1797 22.9245 28.9999 15.4287 29C9.87521 29 5.10146 25.8049 3 21.2295C4.87414 22.9443 7.41154 23.9999 10.208 24C15.974 24 20.6484 19.5229 20.6484 14C20.6484 8.47711 15.974 4 10.208 4C10.2051 4 10.2021 4 10.1992 4C11.8086 3.35581 13.5754 3 15.4287 3Z" 
                               Fill="{DynamicResource IconColor}" 
                               Stretch="Uniform"
                               Visibility="Collapsed"/>
                         </Grid>
                     </Button>
-                    <Button Background="Transparent" BorderThickness="0" Width="32" Height="32" Margin="5,0" Cursor="Hand">
-                    <TextBlock Text="RU" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource PrimaryText}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <Button Background="Transparent" BorderThickness="0" Width="32" Height="32" Margin="5,0" Click="LanguageButton_Click" Cursor="Hand">
+                    <TextBlock Text = "{DynamicResource LangCode}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource PrimaryText}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                 </Button>
             </StackPanel>
         </Grid>
@@ -154,44 +154,32 @@
             <StackPanel>
 
                 <!-- Блок 1 -->
-                <TextBlock Text="Что такое YourCrab?" FontSize="16" FontWeight="Bold" Margin="0,0,0,2"/>
-                <TextBlock Text="YourCrab это Ваш удобный инструмент для скачивания видео, аудио и других материалов с YouTube." 
+                <TextBlock Text="{DynamicResource HelpH1}" FontSize="16" FontWeight="Bold" Margin="0,0,0,2"/>
+                    <TextBlock Text="{DynamicResource HelpT1}" 
                            FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryText}" Margin="0,0,0,15" LineHeight="20"/>
 
                 <!-- Блок 2 -->
-                <TextBlock Text="Как пользоваться?" FontSize="16" FontWeight="Bold" Margin="0,0,0,2"/>
-                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SecondaryText}" FontSize="12" Margin="0,0,0,15" LineHeight="20">
-                    1. Вставьте ссылку на видео в верхнее поле и нажмите лупу.<LineBreak/>
-                    2. Дождитесь загрузки информации.<LineBreak/>
-                    3. Выберите нужные параметры (формат, качество, язык).<LineBreak/>
-                    4. Скачайте файл.
-                </TextBlock>
+                <TextBlock Text="{DynamicResource HelpH2}" FontSize="16" FontWeight="Bold" Margin="0,0,0,2"/>
+                    <TextBlock Text="{DynamicResource HelpT2}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryText}" FontSize="12" Margin="0,0,0,15" LineHeight="20"/>
 
-                <!-- Блок 3 -->
-                <TextBlock Text="Что можно скачать?" FontSize="16" FontWeight="Bold" Margin="0,0,0,2"/>
-                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SecondaryText}" Margin="0,0,0,15" LineHeight="20">
-                    • <Run Text="Видео:" FontWeight="Bold"/> MP4/WebM, разрешение до 4K с любой аудиодорожкой или без неё.<LineBreak/>
-                    • <Run Text="Аудио:" FontWeight="Bold"/> MP3 (конвертация) или оригинальный M4A/Opus. Выбор языка и битрейта.<LineBreak/>
-                    • <Run Text="Обложка:" FontWeight="Bold"/> JPG/PNG в любом доступном разрешении.<LineBreak/>
-                    • <Run Text="Текст и субтитры:" FontWeight="Bold"/> Транскрипция в TXT/PDF/DOCX/MD или субтитры в SRT/VTT/ASS/LRC.
-                </TextBlock>
 
-                <!-- Блок 4 -->
-                <TextBlock Text="Частые проблемы" FontSize="16" FontWeight="Bold" Margin="0,0,0,2"/>
-                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SecondaryText}" Margin="0,0,0,15" LineHeight="22">
-                    • <Run Text="Ошибка JS Runtime:" FontWeight="Bold"/> Убедитесь, что файл deno.exe лежит в папке tools.
-                </TextBlock>
+                    <!-- Блок 3 -->
+                    <TextBlock Text="{DynamicResource HelpH3}" FontSize="16" FontWeight="Bold" Margin="0,0,0,2"/>
+                    <TextBlock Text="{DynamicResource HelpT3}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SecondaryText}" Margin="0,0,0,15" LineHeight="20"/>
 
-            </StackPanel>
+                    <!-- Блок 4 -->
+                    <TextBlock Text="{DynamicResource HelpH4}" FontSize="16" FontWeight="Bold" Margin="0,0,0,2"/>
+                    <TextBlock Text="{DynamicResource HelpT4}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SecondaryText}" Margin="0,0,0,15" LineHeight="22"/>
+                </StackPanel>
         </ScrollViewer>
 
         <!-- ================= ФУТЕР (Картинка и Кнопка) ================= -->
         <Grid Grid.Row="2" Margin="0,0,20,20">
 
             <!-- Повернутая картинка краба (слева внизу) -->
-           
 
-            <Button Content="Назад" 
+
+                <Button Content="{DynamicResource HelpBackBtn}" 
                     HorizontalAlignment="Right" 
                     VerticalAlignment="Bottom"
                     Width="100" Height="42"

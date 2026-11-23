@@ -710,7 +710,7 @@
 
                     <!-- Плейсхолдер (подсказка) -->
                     <TextBlock x:Name="PlaceholderText" Grid.Column="0"
-                       Text="https://www.youtube.com/watch?v=..." Foreground="Gray" FontSize="16" 
+                       Text="{DynamicResource SearchPlaceholder}" Foreground="Gray" FontSize="16" 
                        VerticalAlignment="Center" Margin="15,0,60,0" IsHitTestVisible="False" Grid.ColumnSpan="3" Visibility="Visible"/>
 
                     <!-- Кнопка поиска -->
@@ -758,10 +758,10 @@
             </Button>
 
             <!-- 4. КНОПКА СМЕНЫ ЯЗЫКА -->
-            <Button Grid.Column="3" x:Name="LanguageButton"
+            <Button Grid.Column="3" x:Name="LanguageButton" Click="LanguageButton_Click"
             Background="Transparent" BorderThickness="0" 
             Cursor="Hand" ToolTip="Сменить язык" Margin="0">
-                <TextBlock Text="RU" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource PrimaryText}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                <TextBlock Text="{DynamicResource LangCode}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource PrimaryText}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
             </Button>
         </Grid>
 
@@ -806,15 +806,9 @@
                     </Grid>
                 </Border>
 
-                <TextBlock x:Name="TitleTextBlock" FontWeight="Black" FontSize="16" Foreground="{DynamicResource PrimaryText}" TextWrapping="Wrap">
-                    Начните поиск YouTube видео
-                </TextBlock>
-                <TextBlock x:Name="AuthorTextBlock" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource PrimaryText}" TextWrapping="Wrap">
-                    Вставьте ссылку на видео в текстовое поле
-                </TextBlock>
-                <TextBlock x:Name="DurationTextBlock" FontSize="12" Foreground="{DynamicResource SecondaryText}" TextWrapping="Wrap">
-                    также можно скачать аудио, обложку, транскрипцию и субтитры
-                </TextBlock>
+                <TextBlock x:Name="TitleTextBlock" Text="{DynamicResource EmptyTitle}" FontWeight="Black" FontSize="16" Foreground="{DynamicResource PrimaryText}" TextWrapping="Wrap"/>
+                <TextBlock x:Name="AuthorTextBlock" Text="{DynamicResource EmptyAuthor}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource PrimaryText}" TextWrapping="Wrap"/>
+                <TextBlock x:Name="DurationTextBlock" Text="{DynamicResource EmptyDuration}" FontSize="12" Foreground="{DynamicResource SecondaryText}" TextWrapping="Wrap"/>
             </StackPanel>
 
             <!-- 3. ПРАВАЯ КОЛОНКА (Настройки скачивания) -->

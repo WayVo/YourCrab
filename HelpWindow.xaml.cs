@@ -24,6 +24,7 @@ namespace YoutubeVideoGrabber
             InitializeComponent();
 
             App.ThemeChanged += UpdateThemeIcon;
+            App.LanguageChanged += UpdateLanguageUI;
 
             UpdateThemeIcon();
         }
@@ -37,19 +38,30 @@ namespace YoutubeVideoGrabber
         {
             if (App.IsDarkTheme)
             {
-                HelpSunIcon.Visibility = Visibility.Visible;
-                HelpMoonIcon.Visibility = Visibility.Collapsed;
+                SunIcon.Visibility = Visibility.Visible;
+                MoonIcon.Visibility = Visibility.Collapsed;
             }
             else
             {
-                HelpSunIcon.Visibility = Visibility.Collapsed;
-                HelpMoonIcon.Visibility = Visibility.Visible;
+                SunIcon.Visibility = Visibility.Collapsed;
+                MoonIcon.Visibility = Visibility.Visible;
             }
+        }
+
+        private void LanguageButton_Click(object sender, RoutedEventArgs e)
+        {
+            App.ToggleLanguage();
+        }
+
+        public void UpdateLanguageUI()
+        {
+
         }
 
         protected override void OnClosed(EventArgs e)
         {
             App.ThemeChanged -= UpdateThemeIcon;
+            App.LanguageChanged -= UpdateLanguageUI;
             base.OnClosed(e);
         }
 
