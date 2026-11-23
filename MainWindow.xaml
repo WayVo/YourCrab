@@ -581,6 +581,78 @@
             </DrawingImage.Drawing>
         </DrawingImage>
 
+        <DrawingImage x:Key="GrabsterIcon">
+            <DrawingImage.Drawing>
+                <DrawingGroup ClipGeometry="M0,0 V64 H64 V0 H0 Z">
+                    <GeometryDrawing Brush="#FFFFAEE5" Geometry="F1 M64,64z M0,0z M2.13336,37.8667L28.8,48.5333 27.4922,51.6862C27.4922,51.6862 15.4667,50.6667 9.15797,45.7634 2.84926,40.8602 2.13336,37.8667 2.13336,37.8667z" />
+                    <GeometryDrawing Brush="#FFBE753A" Geometry="F1 M64,64z M0,0z M10.6667,35.2C10.6667,23.4179,20.2179,13.8667,32,13.8667L32,13.8667C43.7821,13.8667,53.3334,23.4179,53.3334,35.2L53.3334,42.9576C53.3334,50.4552,47.2553,56.5333,39.7576,56.5333L24.2425,56.5333C16.7448,56.5333,10.6667,50.4553,10.6667,42.9576L10.6667,35.2z" />
+                    <GeometryDrawing Brush="#FFBE753A" Geometry="F1 M64,64z M0,0z M21.3333,52.2667L29.8666,52.2667 29.8666,58.8C29.8666,59.9046,28.9712,60.8,27.8666,60.8L23.3333,60.8C22.2287,60.8,21.3333,59.9046,21.3333,58.8L21.3333,52.2667z" />
+                    <GeometryDrawing Brush="#FFBE753A" Geometry="F1 M64,64z M0,0z M34.1334,52.2667L42.6667,52.2667 42.6667,58.8C42.6667,59.9046,41.7713,60.8,40.6667,60.8L36.1334,60.8C35.0288,60.8,34.1334,59.9046,34.1334,58.8L34.1334,52.2667z" />
+                    <GeometryDrawing Brush="#FFBE753A">
+                        <GeometryDrawing.Geometry>
+                            <EllipseGeometry RadiusX="10.1333" RadiusY="10.1333" Center="19.7333,24" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#FFBE753A">
+                        <GeometryDrawing.Geometry>
+                            <EllipseGeometry RadiusX="10.1333" RadiusY="10.1333" Center="44.2667,24" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#FFBE753A">
+                        <GeometryDrawing.Geometry>
+                            <EllipseGeometry RadiusX="14.9333" RadiusY="11.7333" Center="32,16" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#FFBE753A">
+                        <GeometryDrawing.Geometry>
+                            <EllipseGeometry RadiusX="6.4" RadiusY="6.4" Center="21.3333,7.4667" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#FFBE753A">
+                        <GeometryDrawing.Geometry>
+                            <EllipseGeometry RadiusX="6.4" RadiusY="6.4" Center="42.6667,7.4667" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#FF000000">
+                        <GeometryDrawing.Geometry>
+                            <EllipseGeometry RadiusX="5.3333" RadiusY="5.3333" Center="25.6,16" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#FF000000">
+                        <GeometryDrawing.Geometry>
+                            <EllipseGeometry RadiusX="5.3333" RadiusY="5.3333" Center="38.4,16" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#FFFFFFFF">
+                        <GeometryDrawing.Geometry>
+                            <EllipseGeometry RadiusX="1.6" RadiusY="1.6" Center="36.8,14.4" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#FFFFFFFF">
+                        <GeometryDrawing.Geometry>
+                            <EllipseGeometry RadiusX="1.0667" RadiusY="1.0667" Center="40.5333,18.1333" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#FFFFFFFF">
+                        <GeometryDrawing.Geometry>
+                            <EllipseGeometry RadiusX="1.6" RadiusY="1.6" Center="24,14.4" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#FFFFFFFF">
+                        <GeometryDrawing.Geometry>
+                            <EllipseGeometry RadiusX="1.0667" RadiusY="1.0667" Center="27.7334,18.1333" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#FFFFFFFF" Geometry="F1 M64,64z M0,0z M28.8,22.4L35.2,22.4 35.2,25.7333C35.2,26.8379,34.3046,27.7333,33.2,27.7333L30.8,27.7333C29.6954,27.7333,28.8,26.8379,28.8,25.7333L28.8,22.4z" />
+                    <GeometryDrawing Brush="#FFFFAEE5">
+                        <GeometryDrawing.Geometry>
+                            <EllipseGeometry RadiusX="4.2667" RadiusY="3.2" Center="32,22.4" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+
         <Geometry x:Key="IconMinimize">M 2,8 H 14 V 9 H 2 Z</Geometry>
         <Geometry x:Key="IconMaximize">M 2.5,2.5 H 13.5 V 13.5 H 2.5 Z</Geometry>
         <Geometry x:Key="IconRestore">
@@ -665,7 +737,7 @@
                     PreviewMouseLeftButtonUp="LogoButton_MouseUp"
                     MouseLeave="LogoButton_MouseUp">
 
-                    <Image x:Name="LogoImage" 
+                    <Image x:Name="LogoImage"
                        Width="32" Height="32" 
                        RenderTransformOrigin="0.5,0.5">
 
@@ -690,7 +762,7 @@
                     </Image>
                 </Button>
                 <Button Background="Transparent" BorderThickness="0" Cursor="Hand" Click="LogoButton_Click">
-                    <TextBlock Text="YourCrab" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource PrimaryText}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="LogoText" Text="YourCrab" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource PrimaryText}" VerticalAlignment="Center"/>
                 </Button>
                
             </StackPanel>

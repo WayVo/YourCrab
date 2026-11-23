@@ -38,6 +38,9 @@ namespace YoutubeVideoGrabber
 
         private bool _isDarkTheme = true;
 
+        private int _logoClickCount = 0;
+        private bool _isEasterEggActivated = false;
+
         public MainWindow()
         {
             InitializeComponent();
@@ -1249,6 +1252,17 @@ namespace YoutubeVideoGrabber
             LogoSquash.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.8, durationDown));
             LogoSquash.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.7, durationDown));
             LogoTilt.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(randomAngle, durationDown));
+
+            if (!_isEasterEggActivated)
+            {
+                _logoClickCount++;
+
+                if (_logoClickCount >= 26)
+                {
+                    _isEasterEggActivated = true;
+                    ActivateEasterEgg();
+                }
+            }
         }
 
         private void LogoButton_MouseUp(object sender, MouseEventArgs e)
@@ -1259,6 +1273,24 @@ namespace YoutubeVideoGrabber
             LogoSquash.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.0, durationUp) { EasingFunction = easeBack });
             LogoSquash.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1.0, durationUp) { EasingFunction = easeBack });
             LogoTilt.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, durationUp) { EasingFunction = easeBack });
+        }
+
+        private void ActivateEasterEgg()
+        {
+            LogoText.Text = "GrabSter";
+
+            var fadeOut = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(150));
+            fadeOut.Completed += (s, a) =>
+            {
+                LogoImage.Source = (DrawingImage)FindResource("GrabsterIcon");
+
+                var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150));
+                LogoImage.BeginAnimation(UIElement.OpacityProperty, fadeIn);
+            };
+
+            LogoImage.BeginAnimation(UIElement.OpacityProperty, fadeOut);
+
+            LogoText.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFAEE5"));
         }
 
         private void FadeTo(UIElement element, double targetOpacity)
