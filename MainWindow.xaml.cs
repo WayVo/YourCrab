@@ -91,7 +91,7 @@ namespace YoutubeVideoGrabber
                 else if (ErrorContainer.Visibility == Visibility.Visible)
                 {
                     TitleTextBlock.Text = App.LocalizationService.Get("ErrorTitle");
-                    AuthorTextBlock.Text = GetTranslatedError(_currentErrorKey);
+                    AuthorTextBlock.Text = App.LocalizationService.Get(_currentErrorKey);
                     DurationTextBlock.Text = "";
                 }
             }
@@ -293,17 +293,10 @@ namespace YoutubeVideoGrabber
             ErrorHover.Opacity = 0;
 
             TitleTextBlock.Text = App.LocalizationService.Get("ErrorTitle");
-            AuthorTextBlock.Text = GetTranslatedError(_currentErrorKey);
+            AuthorTextBlock.Text = App.LocalizationService.Get(_currentErrorKey);
             DurationTextBlock.Text = "";
 
             RightDownloadPanel.Visibility = Visibility.Collapsed;
-        }
-
-        private string GetTranslatedError(string keyOrText)
-        {
-            if (Application.Current.TryFindResource(keyOrText) is string translated)
-                return translated;
-            return keyOrText;
         }
 
         private void StartSpinner()
