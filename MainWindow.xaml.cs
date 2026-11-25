@@ -224,10 +224,9 @@ namespace YoutubeVideoGrabber
         private void ShowEmptyState()
         {
             AnimateBackground((Color)ColorConverter.ConvertFromString("#313131"));
-            StopSpinner();
+            AnimationHelper.StopSpinner(LoadingIcon);
 
-            PreviewImage.BeginAnimation(UIElement.OpacityProperty, null);
-            PreviewImage.Opacity = 0;
+            AnimationHelper.ResetOpacity(PreviewImage, 0);
             PreviewImage.Visibility = Visibility.Collapsed;
 
             CenterIconContainer.Visibility = Visibility.Visible;
@@ -235,10 +234,8 @@ namespace YoutubeVideoGrabber
             ErrorContainer.Visibility = Visibility.Collapsed;
             LoadingIcon.Visibility = Visibility.Collapsed;
 
-            SmileyNormal.BeginAnimation(UIElement.OpacityProperty, null);
-            SmileyHover.BeginAnimation(UIElement.OpacityProperty, null);
-            SmileyNormal.Opacity = 1;
-            SmileyHover.Opacity = 0;
+            AnimationHelper.ResetOpacity(SmileyNormal, 1);
+            AnimationHelper.ResetOpacity(SmileyHover, 0);
 
             TitleTextBlock.Text = App.LocalizationService.Get("EmptyTitle");
             AuthorTextBlock.Text = App.LocalizationService.Get("EmptyAuthor");
@@ -251,10 +248,13 @@ namespace YoutubeVideoGrabber
 
         private void ShowLoadingState()
         {
-            AnimateBackground((Color)ColorConverter.ConvertFromString("#0A0A0A"));
+            if (PreviewBorder.Background is SolidColorBrush brush)
+            {
+                Color targetColor = ((SolidColorBrush)Application.Current.FindResource("LoadingBackground")).Color;
+                AnimationHelper.AnimateBackground(brush, targetColor);
+            }
 
-            PreviewImage.BeginAnimation(UIElement.OpacityProperty, null);
-            PreviewImage.Opacity = 0;
+            AnimationHelper.ResetOpacity(PreviewImage, 0);
             PreviewImage.Visibility = Visibility.Collapsed;
 
             CenterIconContainer.Visibility = Visibility.Visible;
@@ -262,7 +262,7 @@ namespace YoutubeVideoGrabber
             ErrorContainer.Visibility = Visibility.Collapsed;
             LoadingIcon.Visibility = Visibility.Visible;
 
-            StartSpinner();
+            AnimationHelper.StartSpinner(LoadingIcon);
 
             TitleTextBlock.Text = App.LocalizationService.Get("LoadingText");
             AuthorTextBlock.Text = "...";
@@ -275,11 +275,14 @@ namespace YoutubeVideoGrabber
         {
             _currentErrorKey = errorKey;
 
-            AnimateBackground((Color)ColorConverter.ConvertFromString("#313131"));
-            StopSpinner();
+            if (PreviewBorder.Background is SolidColorBrush brush)
+            {
+                Color targetColor = ((SolidColorBrush)Application.Current.FindResource("PreviewBackground")).Color;
+                AnimationHelper.AnimateBackground(brush, targetColor);
+            }
+            AnimationHelper.StopSpinner(LoadingIcon);
 
-            PreviewImage.BeginAnimation(UIElement.OpacityProperty, null);
-            PreviewImage.Opacity = 0;
+            AnimationHelper.ResetOpacity(PreviewImage, 0);
             PreviewImage.Visibility = Visibility.Collapsed;
 
             CenterIconContainer.Visibility = Visibility.Visible;
@@ -287,10 +290,8 @@ namespace YoutubeVideoGrabber
             ErrorContainer.Visibility = Visibility.Visible;
             LoadingIcon.Visibility = Visibility.Collapsed;
 
-            ErrorNormal.BeginAnimation(UIElement.OpacityProperty, null);
-            ErrorHover.BeginAnimation(UIElement.OpacityProperty, null);
-            ErrorNormal.Opacity = 1;
-            ErrorHover.Opacity = 0;
+            AnimationHelper.ResetOpacity(ErrorNormal, 1);
+            AnimationHelper.ResetOpacity(ErrorHover, 0);
 
             TitleTextBlock.Text = App.LocalizationService.Get("ErrorTitle");
             AuthorTextBlock.Text = App.LocalizationService.Get(_currentErrorKey);
@@ -299,38 +300,16 @@ namespace YoutubeVideoGrabber
             RightDownloadPanel.Visibility = Visibility.Collapsed;
         }
 
-        private void StartSpinner()
-        {
-            var rotateTransform = new RotateTransform();
-            LoadingIcon.RenderTransform = rotateTransform;
-
-            var animation = new DoubleAnimation
-            {
-                From = 0,
-                To = -360,
-                Duration = TimeSpan.FromSeconds(2),
-                RepeatBehavior = RepeatBehavior.Forever
-            };
-
-            rotateTransform.BeginAnimation(RotateTransform.AngleProperty, animation);
-        }
-
-        private void StopSpinner()
-        {
-            if (LoadingIcon.RenderTransform is RotateTransform rotateTransform)
-            {
-                rotateTransform.BeginAnimation(RotateTransform.AngleProperty, null);
-            }
-
-            LoadingIcon.RenderTransform = Transform.Identity;
-        }
-
         private void ShowLoadedState()
         {
             if (_currentVideoData == null) return;
 
-            AnimateBackground((Color)ColorConverter.ConvertFromString("#313131"));
-            StopSpinner();
+            if (PreviewBorder.Background is SolidColorBrush brush)
+            {
+                Color targetColor = ((SolidColorBrush)Application.Current.FindResource("PreviewBackground")).Color;
+                AnimationHelper.AnimateBackground(brush, targetColor);
+            }
+            AnimationHelper.StopSpinner(LoadingIcon);
 
             CenterIconContainer.Visibility = Visibility.Collapsed;
 
@@ -347,18 +326,9 @@ namespace YoutubeVideoGrabber
                     PreviewImage.Source = bmp;
                     PreviewImage.Visibility = Visibility.Visible;
 
-                    PreviewImage.BeginAnimation(UIElement.OpacityProperty, null);
-                    PreviewImage.Opacity = 0;
+                    AnimationHelper.ResetOpacity(PreviewImage, 0);
 
-                    var fadeIn = new DoubleAnimation
-                    {
-                        From = 0.0,
-                        To = 1.0,
-                        Duration = TimeSpan.FromSeconds(0.4),
-                        EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
-                    };
-
-                    PreviewImage.BeginAnimation(UIElement.OpacityProperty, fadeIn);
+                    AnimationHelper.FadeTo(PreviewImage, 1.0, 400);
                 }
                 catch { }
             }
@@ -407,69 +377,10 @@ namespace YoutubeVideoGrabber
 
         private void ResetProgressBar(ProgressBar pBar, TextBlock pText)
         {
-            UpdateCircularProgress(pBar, pText, 0);
+            AnimationHelper.UpdateCircularProgress(pBar, pText, 0);
             if (pBar.Template.FindName("ProgressPath", pBar) is System.Windows.Shapes.Path pPath)
             {
                 pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#34E5FF"));
-            }
-        }
-
-        private void UpdateCircularProgress(ProgressBar pBar, TextBlock pText, double percentage)
-        {
-            pBar.Value = percentage;
-            pText.Text = $"{percentage:F0}%";
-
-            if (pBar.Template.FindName("ProgressPath", pBar) is System.Windows.Shapes.Path path)
-            {
-                // Если 0% или меньше — полностью очищаем (бар пустой)
-                if (percentage <= 0)
-                {
-                    path.Data = Geometry.Empty;
-                    return;
-                }
-
-                // Радиус нашего кольца (диаметр 88 / 2)
-                double radius = 34;
-
-                // Если 100% — рисуем просто идеальный круг
-                if (percentage >= 100)
-                {
-                    path.Data = new EllipseGeometry(new Point(50, 50), radius, radius);
-                    return;
-                }
-
-                // Вычисляем угол (от 0 до 360)
-                double angle = (percentage / 100.0) * 360.0;
-                double angleRad = angle * Math.PI / 180.0;
-
-                // Стартовая точка всегда на 12 часах (X=50, Y=50-44=6)
-                Point startPoint = new Point(50, 16);
-
-                // Конечная точка дуги
-                double x = 50 + radius * Math.Sin(angleRad);
-                double y = 50 - radius * Math.Cos(angleRad);
-
-                // Строим дугу
-                PathFigure figure = new PathFigure
-                {
-                    StartPoint = startPoint,
-                    Segments = new PathSegmentCollection
-            {
-                new ArcSegment
-                {
-                    Point = new Point(x, y),
-                    Size = new Size(radius, radius),
-                    IsLargeArc = percentage > 50, // Если больше 50%, рисуем длинную дугу
-                    SweepDirection = SweepDirection.Clockwise,
-                    IsStroked = true
-                }
-            },
-                    IsClosed = false
-                };
-
-                PathGeometry geometry = new PathGeometry();
-                geometry.Figures.Add(figure);
-                path.Data = geometry;
             }
         }
 
@@ -805,7 +716,7 @@ namespace YoutubeVideoGrabber
                 if (btn.Content is System.Windows.Shapes.Path pathIcon)
                     pathIcon.Data = Geometry.Parse("M16.4131 0.00488281C25.0587 0.223981 32 7.30155 32 16L31.9951 16.4131C31.776 25.0587 24.6984 32 16 32L15.5869 31.9951C7.07854 31.7795 0.220502 24.9215 0.00488281 16.4131L0 16C0 7.16344 7.16344 0 16 0L16.4131 0.00488281ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3ZM23 13C24.6569 13 26 14.3431 26 16C26 17.6569 24.6569 19 23 19H9C7.34315 19 6 17.6569 6 16C6 14.3431 7.34315 13 9 13H23Z");
 
-                UpdateCircularProgress(pBar, pText, 0);
+                AnimationHelper.UpdateCircularProgress(pBar, pText, 0);
                 if (pBar.Template.FindName("ProgressPath", pBar) is System.Windows.Shapes.Path pPath)
                     pPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#34E5FF"));
 
@@ -817,18 +728,18 @@ namespace YoutubeVideoGrabber
                     if (p > maxPercent) maxPercent = p;
                     if (maxPercent > 99) maxPercent = 99;
 
-                    UpdateCircularProgress(pBar, pText, maxPercent);
+                    AnimationHelper.UpdateCircularProgress(pBar, pText, maxPercent);
                 });
 
                 await downloadLogic(progress, cts.Token);
 
-                UpdateCircularProgress(pBar, pText, 100);
+                AnimationHelper.UpdateCircularProgress(pBar, pText, 100);
                 if (pBar.Template.FindName("ProgressPath", pBar) is System.Windows.Shapes.Path successPath)
                     successPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#06BA63"));
             }
             catch (OperationCanceledException)
             {
-                UpdateCircularProgress(pBar, pText, 0);
+                AnimationHelper.UpdateCircularProgress(pBar, pText, 0);
                 if (pBar.Template.FindName("ProgressPath", pBar) is System.Windows.Shapes.Path cancelPath)
                     cancelPath.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#34E5FF"));
             }
@@ -915,14 +826,7 @@ namespace YoutubeVideoGrabber
 
         private void LogoButton_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            Random rnd = new Random();
-            double randomAngle = rnd.Next(-10, 11);
-
-            var durationDown = TimeSpan.FromMilliseconds(50);
-
-            LogoSquash.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.8, durationDown));
-            LogoSquash.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.7, durationDown));
-            LogoTilt.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(randomAngle, durationDown));
+            AnimationHelper.AnimateLogoClick(LogoSquash, LogoTilt, isPressed: true);
 
             if (!_isEasterEggActivated)
             {
@@ -938,12 +842,7 @@ namespace YoutubeVideoGrabber
 
         private void LogoButton_MouseUp(object sender, MouseEventArgs e)
         {
-            var durationUp = TimeSpan.FromMilliseconds(200);
-            var easeBack = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.3 };
-
-            LogoSquash.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.0, durationUp) { EasingFunction = easeBack });
-            LogoSquash.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1.0, durationUp) { EasingFunction = easeBack });
-            LogoTilt.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, durationUp) { EasingFunction = easeBack });
+            AnimationHelper.AnimateLogoClick(LogoSquash, LogoTilt, isPressed: false);
         }
 
         private void ActivateEasterEgg()
@@ -964,29 +863,15 @@ namespace YoutubeVideoGrabber
             LogoText.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFAEE5"));
         }
 
-        private void FadeTo(UIElement element, double targetOpacity)
-        {
-            var anim = new DoubleAnimation
-            {
-                To = targetOpacity,
-                Duration = TimeSpan.FromMilliseconds(100),
-                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut },
-                FillBehavior = FillBehavior.HoldEnd
-            };
-            element.BeginAnimation(UIElement.OpacityProperty, anim);
-        }
-
         private void CenterIconContainer_MouseEnter(object sender, MouseEventArgs e)
         {
             if (SmileyContainer.Visibility == Visibility.Visible)
             {
-                FadeTo(SmileyNormal, 0);
-                FadeTo(SmileyHover, 1);
+                AnimationHelper.Crossfade(SmileyNormal, SmileyHover, 0, 1);
             }
             else if (ErrorContainer.Visibility == Visibility.Visible)
             {
-                FadeTo(ErrorNormal, 0);
-                FadeTo(ErrorHover, 1);
+                AnimationHelper.Crossfade(ErrorNormal, ErrorHover, 0, 1);
             }
         }
 
@@ -994,17 +879,13 @@ namespace YoutubeVideoGrabber
         {
             if (SmileyContainer.Visibility == Visibility.Visible)
             {
-                FadeTo(SmileyNormal, 1);
-                FadeTo(SmileyHover, 0);
+                AnimationHelper.Crossfade(SmileyNormal, SmileyHover, 1, 0);
             }
             else if (ErrorContainer.Visibility == Visibility.Visible)
             {
-                FadeTo(ErrorNormal, 1);
-                FadeTo(ErrorHover, 0);
+                AnimationHelper.Crossfade(ErrorNormal, ErrorHover, 1, 0);
             }
         }
-
-
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {

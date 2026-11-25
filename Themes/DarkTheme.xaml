@@ -3,6 +3,8 @@
 
     <SolidColorBrush x:Key="AppBackground" Color="#191308"/>
     <SolidColorBrush x:Key="ElementBackground" Color="#191308"/>
+    <SolidColorBrush x:Key="PreviewBackground" Color="#313131"/>
+    <SolidColorBrush x:Key="LoadingBackground" Color="#0A0A0A"/>
 
     <SolidColorBrush x:Key="PrimaryText" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="SecondaryText" Color="#888888"/>
