@@ -18,25 +18,21 @@ using Xceed.Words.NET;
 using YoutubeDLSharp;
 using YoutubeDLSharp.Metadata;
 using YoutubeDLSharp.Options;
-using static System.Net.WebRequestMethods;
-using File = System.IO.File;
-using Path = System.IO.Path;
+using YoutubeVideoGrabber.Helpers;
+using YoutubeVideoGrabber.Services;
 
 namespace YoutubeVideoGrabber
 {
     public partial class MainWindow : Window
     {
-        private readonly YoutubeDL _ytdl;
+        private readonly DownloadService _downloadService;
         private VideoData? _currentVideoData;
-        private string _currentErrorMessage = "";
         private string _currentErrorKey = "ErrorDefault";
 
         private List<QualityOption> _allVideoQualities = new();
         private List<AudioTrackOption> _allAudioTracks = new();
 
         private readonly Dictionary<Button, CancellationTokenSource> _activeDownloads = new();
-
-        private bool _isDarkTheme = true;
 
         private int _logoClickCount = 0;
         private bool _isEasterEggActivated = false;
@@ -45,27 +41,21 @@ namespace YoutubeVideoGrabber
         {
             InitializeComponent();
 
-            var baseDir = AppDomain.CurrentDomain.BaseDirectory;
-            _ytdl = new YoutubeDL
-            {
-                YoutubeDLPath = Path.Combine(baseDir, "tools", "yt-dlp.exe"),
-                FFmpegPath = Path.Combine(baseDir, "tools", "ffmpeg.exe"),
-                OutputFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads")
-            };
+            _downloadService = new DownloadService();
 
             ShowEmptyState();
-            App.ThemeChanged += UpdateThemeIcon;
-            App.LanguageChanged += UpdateLanguageUI;
+            App.ThemeService.ThemeChanged += UpdateThemeIcon;
+            App.LocalizationService.LanguageChanged += UpdateLanguageUI;
         }
 
         private void ThemeToggleButton_Click(object sender, RoutedEventArgs e)
         {
-            App.ToggleTheme();
+            App.ThemeService.ToggleTheme();
         }
 
         public void UpdateThemeIcon()
         {
-            if (App.IsDarkTheme)
+            if (App.ThemeService.IsDarkTheme)
             {
                 SunIcon.Visibility = Visibility.Visible;
                 MoonIcon.Visibility = Visibility.Collapsed;
@@ -79,7 +69,7 @@ namespace YoutubeVideoGrabber
 
         private void LanguageButton_Click(object sender, RoutedEventArgs e)
         {
-            App.ToggleLanguage();
+            App.LocalizationService.ToggleLanguage();
         }
 
         public void UpdateLanguageUI()
@@ -88,19 +78,19 @@ namespace YoutubeVideoGrabber
             {
                 if (SmileyContainer.Visibility == Visibility.Visible)
                 {
-                    TitleTextBlock.Text = (string)Application.Current.FindResource("EmptyTitle");
-                    AuthorTextBlock.Text = (string)Application.Current.FindResource("EmptyAuthor");
-                    DurationTextBlock.Text = (string)Application.Current.FindResource("EmptyDuration");
+                    TitleTextBlock.Text = App.LocalizationService.Get("EmptyTitle");
+                    AuthorTextBlock.Text = App.LocalizationService.Get("EmptyAuthor");
+                    DurationTextBlock.Text = App.LocalizationService.Get("EmptyDuration");
                 }
                 else if (LoadingIcon.Visibility == Visibility.Visible)
                 {
-                    TitleTextBlock.Text = (string)Application.Current.FindResource("LoadingText");
+                    TitleTextBlock.Text = App.LocalizationService.Get("LoadingText");
                     AuthorTextBlock.Text = "...";
                     DurationTextBlock.Text = "...";
                 }
                 else if (ErrorContainer.Visibility == Visibility.Visible)
                 {
-                    TitleTextBlock.Text = (string)Application.Current.FindResource("ErrorTitle");
+                    TitleTextBlock.Text = App.LocalizationService.Get("ErrorTitle");
                     AuthorTextBlock.Text = GetTranslatedError(_currentErrorKey);
                     DurationTextBlock.Text = "";
                 }
@@ -109,8 +99,8 @@ namespace YoutubeVideoGrabber
 
         protected override void OnClosed(EventArgs e)
         {
-            App.ThemeChanged -= UpdateThemeIcon;
-            App.LanguageChanged -= UpdateLanguageUI;
+            App.ThemeService.ThemeChanged -= UpdateThemeIcon;
+            App.LocalizationService.LanguageChanged -= UpdateLanguageUI;
             base.OnClosed(e);
         }
 
@@ -182,7 +172,7 @@ namespace YoutubeVideoGrabber
             // Проверка на пустоту или плейсхолдер
             if (string.IsNullOrWhiteSpace(url) || url == "https://www.youtube.com")
             {
-                MessageBox.Show((string)Application.Current.FindResource("ErrorEmptyUrl"));
+                MessageBox.Show(App.LocalizationService.Get("ErrorEmptyUrl"));
                 return;
             }
 
@@ -191,27 +181,20 @@ namespace YoutubeVideoGrabber
                 ResetDownloadUI();
                 ShowLoadingState();
 
-                var info = await _ytdl.RunVideoDataFetch(url);
+                _currentVideoData = await _downloadService.GetVideoDataAsync(url);
 
-                if (!info.Success)
-                {
-                    var err = string.Join("\n", info.ErrorOutput ?? Array.Empty<string>());
-
-                    if (err.Contains("Private video") || err.Contains("Video unavailable"))
-                        ShowErrorState("ErrorPrivate");
-                    else if (err.Contains("age") || err.Contains("Sign in to confirm"))
-                        ShowErrorState("ErrorAgeRestricted"); 
-                    else
-                        ShowErrorState("ErrorNotFound");
-                    return;
-                }
-
-                _currentVideoData = info.Data;
                 ShowLoadedState();
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                ShowErrorState("ErrorNetwork");
+                string errorText = ex.Message;
+
+                if (errorText.Contains("Private video") || errorText.Contains("Video unavailable"))
+                    ShowErrorState("ErrorPrivate");
+                else if (errorText.Contains("age") || errorText.Contains("Sign in to confirm"))
+                    ShowErrorState("ErrorAgeRestricted");
+                else
+                    ShowErrorState("ErrorNotFound");
             }
         }
 
@@ -257,9 +240,9 @@ namespace YoutubeVideoGrabber
             SmileyNormal.Opacity = 1;
             SmileyHover.Opacity = 0;
 
-            TitleTextBlock.Text = (string)Application.Current.FindResource("EmptyTitle");
-            AuthorTextBlock.Text = (string)Application.Current.FindResource("EmptyAuthor");
-            DurationTextBlock.Text = (string)Application.Current.FindResource("EmptyDuration");
+            TitleTextBlock.Text = App.LocalizationService.Get("EmptyTitle");
+            AuthorTextBlock.Text = App.LocalizationService.Get("EmptyAuthor");
+            DurationTextBlock.Text = App.LocalizationService.Get("EmptyDuration");
 
             RightDownloadPanel.Visibility = Visibility.Collapsed;
         }
@@ -281,7 +264,7 @@ namespace YoutubeVideoGrabber
 
             StartSpinner();
 
-            TitleTextBlock.Text = (string)Application.Current.FindResource("LoadingText");
+            TitleTextBlock.Text = App.LocalizationService.Get("LoadingText");
             AuthorTextBlock.Text = "...";
             DurationTextBlock.Text = "...";
 
@@ -309,7 +292,7 @@ namespace YoutubeVideoGrabber
             ErrorNormal.Opacity = 1;
             ErrorHover.Opacity = 0;
 
-            TitleTextBlock.Text = (string)Application.Current.FindResource("ErrorTitle");
+            TitleTextBlock.Text = App.LocalizationService.Get("ErrorTitle");
             AuthorTextBlock.Text = GetTranslatedError(_currentErrorKey);
             DurationTextBlock.Text = "";
 
@@ -519,105 +502,36 @@ namespace YoutubeVideoGrabber
             TranRow.Visibility = hasSubs ? Visibility.Visible : Visibility.Collapsed;
             SubRow.Visibility = hasSubs ? Visibility.Visible : Visibility.Collapsed;
 
-            var uniqueExtensions = _currentVideoData.Formats
-                .Where(f => f.VideoCodec != "none")
-                .Select(f => f.Extension)
-                .Distinct()
-                .ToList();
-
-            uniqueExtensions = uniqueExtensions.OrderByDescending(ext => ext == "mp4").ToList();
-
-            VideoFormatCombo.ItemsSource = uniqueExtensions;
-
-            if (uniqueExtensions.Any())
+            var extensions = FormatParser.GetVideoExtensions(_currentVideoData);
+            VideoFormatCombo.ItemsSource = extensions;
+            if (extensions.Any())
             {
                 VideoFormatCombo.SelectedIndex = 0;
                 UpdateVideoQualities();
             }
 
-            var audioFormats = new List<string> { "MP3" };
-
-            var nativeFormats = _currentVideoData.Formats
-                .Where(f => f.AudioCodec != "none" &&
-                           (f.VideoCodec == "none" || string.IsNullOrEmpty(f.VideoCodec)))
-                .Select(f =>
-                {
-                    string ext = f.Extension.ToUpper();
-                    if (ext == "MP4") ext = "M4A";
-                    return ext;
-                })
-                .Distinct()
-                .ToList();
-
-            audioFormats.AddRange(nativeFormats);
+            var audioFormats = FormatParser.GetAudioFormats(_currentVideoData);
             AudioFormatCombo.ItemsSource = audioFormats;
             AudioFormatCombo.SelectedIndex = 0;
-
             UpdateAudioQualities();
-
-            // --- НАСТРОЙКА ОБЛОЖКИ ---
 
             ThumbFormatCombo.ItemsSource = new List<string> { "JPG", "PNG" };
             ThumbFormatCombo.SelectedIndex = 0;
 
-            if (_currentVideoData.Thumbnails != null && _currentVideoData.Thumbnails.Any())
-            {
-                var thumbnails = _currentVideoData.Thumbnails
-                    .Where(t => t.Width.HasValue && t.Height.HasValue)
-                    .GroupBy(t => new { t.Width, t.Height })
-                    .Select(g => g.First())
-                    .OrderByDescending(t => t.Width)
-                    .Select(t => new ThumbnailOption
-                    {
-                        Url = t.Url,
-                        Width = t.Width!.Value,
-                        Height = t.Height!.Value
-                    })
-                    .ToList();
-
-                ThumbQualityCombo.ItemsSource = thumbnails;
-                ThumbQualityCombo.SelectedIndex = 0;
-            }
-
-            // ==========================================
-            // НАСТРОЙКА ТРАНСКРИПЦИИ
-            // ==========================================
+            var thumbnails = FormatParser.GetThumbnailOptions(_currentVideoData);
+            ThumbQualityCombo.ItemsSource = thumbnails;
+            if (thumbnails.Any()) ThumbQualityCombo.SelectedIndex = 0;
 
             TranFormatCombo.ItemsSource = new List<string> { "TXT", "MD", "DOCX", "PDF" };
             TranFormatCombo.SelectedIndex = 0;
 
-            string mainLang = _currentVideoData.Formats
-                .Where(f => f.AudioCodec != "none" && !string.IsNullOrEmpty(f.Language))
-                .Select(f => f.Language)
-                .FirstOrDefault() ?? "en";
+            SubFormatCombo.ItemsSource = new List<string> { "SRT", "VTT", "ASS", "LRC" };
+            SubFormatCombo.SelectedIndex = 0;
 
-            var subtitleLangs = new List<AudioTrackOption>();
-
-            if (_currentVideoData.Subtitles != null)
-            {
-                foreach (var sub in _currentVideoData.Subtitles)
-                {
-                    subtitleLangs.Add(new AudioTrackOption { LanguageCode = sub.Key, DisplayName = sub.Key.ToUpper() });
-                }
-            }
-
-            if (_currentVideoData.AutomaticCaptions != null && _currentVideoData.AutomaticCaptions.ContainsKey(mainLang))
-            {
-                if (!subtitleLangs.Any(x => x.LanguageCode == mainLang))
-                {
-                    subtitleLangs.Add(new AudioTrackOption { LanguageCode = mainLang, DisplayName = $"{mainLang.ToUpper()} (Авто)" });
-                }
-            }
+            var subtitleLangs = FormatParser.GetSubtitleLanguages(_currentVideoData);
 
             TranLanguageCombo.ItemsSource = subtitleLangs;
             if (subtitleLangs.Any()) TranLanguageCombo.SelectedIndex = 0;
-
-            // ==========================================
-            // НАСТРОЙКА СУБТИТРОВ
-            // ==========================================
-
-            SubFormatCombo.ItemsSource = new List<string> { "SRT", "VTT", "ASS", "LRC" };
-            SubFormatCombo.SelectedIndex = 0;
 
             SubLanguageCombo.ItemsSource = subtitleLangs;
             if (subtitleLangs.Any()) SubLanguageCombo.SelectedIndex = 0;
@@ -632,72 +546,20 @@ namespace YoutubeVideoGrabber
         {
             if (_currentVideoData == null || !(VideoFormatCombo.SelectedItem is string selectedExt)) return;
 
-            var uniqueHeights = _currentVideoData.Formats
-                .Where(f => f.VideoCodec != "none" && f.Extension == selectedExt && f.Height.HasValue)
-                .GroupBy(f => f.Height!.Value)
-                .Select(g => g.First())
-                .OrderByDescending(f => f.Height!.Value)
-                .Select(f => new QualityOption
-                {
-                    FormatId = f.FormatId,
-                    Height = f.Height!.Value,
-                    Extension = f.Extension,
-                    DisplayName = $"{f.Height}p"
-                })
-                .ToList();
+            var qualities = FormatParser.GetVideoQualities(_currentVideoData, selectedExt);
+            VideoQualityCombo.ItemsSource = qualities;
+            if (qualities.Any()) VideoQualityCombo.SelectedIndex = 0;
 
-            VideoQualityCombo.ItemsSource = uniqueHeights;
+            var audioTracks = FormatParser.GetAudioTracks(_currentVideoData, includeNoAudio: true);
+            VideoAudioTrackCombo.ItemsSource = audioTracks;
 
-            if (uniqueHeights.Any())
-                VideoQualityCombo.SelectedIndex = 0;
-
-            var uniqueAudioLangs = _currentVideoData.Formats
-                .Where(f => f.AudioCodec != "none")
-                .GroupBy(f => f.Language ?? "orig")
-                .Select(g => new
-                {
-                    Lang = g.Key,
-                    IsOriginal = g.Any(x => x.FormatNote?.ToLower().Contains("original") == true) || g.Key == "orig"
-                })
-                .ToList();
-
-            var audioOptions = new List<AudioTrackOption>();
-
-            foreach (var track in uniqueAudioLangs)
-            {
-                string display = track.Lang.ToUpper();
-                if (track.IsOriginal) display += " (Ориг.)";
-
-                audioOptions.Add(new AudioTrackOption
-                {
-                    LanguageCode = track.Lang,
-                    DisplayName = display,
-                    IsOriginal = track.IsOriginal
-                });
-            }
-
-            var finalAudioOptions = new List<AudioTrackOption>
-    {
-        new AudioTrackOption { IsNoAudio = true, DisplayName = "Без звука" }
-    };
-            finalAudioOptions.AddRange(audioOptions);
-
-            VideoAudioTrackCombo.ItemsSource = finalAudioOptions;
-
-            int originalIndex = finalAudioOptions.FindIndex(x => x.IsOriginal);
-
-            if (originalIndex >= 0)
-            {
-                VideoAudioTrackCombo.SelectedIndex = originalIndex;
-            }
-            else if (finalAudioOptions.Count > 1)
-            {
-                VideoAudioTrackCombo.SelectedIndex = 1;
-            }
+            int origIndex = audioTracks.FindIndex(x => x.IsOriginal);
+            if (origIndex >= 0)
+                VideoAudioTrackCombo.SelectedIndex = origIndex;
+            else if (audioTracks.Count > 1)
+                VideoAudioTrackCombo.SelectedIndex = 1; // Первая дорожка после "Без звука"
             else
-            {
                 VideoAudioTrackCombo.SelectedIndex = 0;
-            }
         }
 
         private void AudioFormatCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -709,54 +571,11 @@ namespace YoutubeVideoGrabber
         {
             if (_currentVideoData == null || !(AudioFormatCombo.SelectedItem is string selectedFormat)) return;
 
-            string sourceExtFilter = selectedFormat == "MP3" ? "m4a" : selectedFormat.ToLower();
-
-            var availableAudio = _currentVideoData.Formats.Where(f => f.AudioCodec != "none").ToList();
-            if (sourceExtFilter == "m4a" && !availableAudio.Any(x => x.Extension == "m4a"))
-            {
-                sourceExtFilter = availableAudio.FirstOrDefault()?.Extension ?? "m4a";
-            }
-
-            var qualities = availableAudio
-                .Where(f => f.Extension == sourceExtFilter && f.AudioBitrate.HasValue)
-                .GroupBy(f => Math.Round(f.AudioBitrate!.Value))
-                .Select(g => g.First())
-                .OrderByDescending(f => f.AudioBitrate!.Value)
-                .Select(f => new QualityOption
-                {
-                    FormatId = f.FormatId,
-                    Bitrate = (int)Math.Round(f.AudioBitrate!.Value),
-                    DisplayName = $"{(int)Math.Round(f.AudioBitrate!.Value)}kbps"
-                })
-                .ToList();
-
+            var qualities = FormatParser.GetAudioQualities(_currentVideoData, selectedFormat);
             AudioQualityCombo.ItemsSource = qualities;
             if (qualities.Any()) AudioQualityCombo.SelectedIndex = 0;
 
-            var uniqueLangs = availableAudio
-                .Where(f => f.Extension == sourceExtFilter)
-                .GroupBy(f => f.Language ?? "orig")
-                .Select(g => new
-                {
-                    Lang = g.Key,
-                    IsOriginal = g.Any(x => x.FormatNote?.ToLower().Contains("original") == true) || g.Key == "orig"
-                })
-                .ToList();
-
-            var audioOptions = new List<AudioTrackOption>();
-            foreach (var track in uniqueLangs)
-            {
-                string display = track.Lang.ToUpper();
-                if (track.IsOriginal) display += " (Ориг.)";
-
-                audioOptions.Add(new AudioTrackOption
-                {
-                    LanguageCode = track.Lang,
-                    DisplayName = display,
-                    IsOriginal = track.IsOriginal
-                });
-            }
-
+            var audioOptions = FormatParser.GetAudioTracks(_currentVideoData, includeNoAudio: false, selectedExt: selectedFormat);
             AudioTrackCombo.ItemsSource = audioOptions;
 
             int origIndex = audioOptions.FindIndex(x => x.IsOriginal);
@@ -776,7 +595,6 @@ namespace YoutubeVideoGrabber
             if (TryCancelDownload(btn)) return;
 
             if (!(VideoQualityCombo.SelectedItem is QualityOption selectedQuality)) return;
-
             var selectedAudio = VideoAudioTrackCombo.SelectedItem as AudioTrackOption;
             string formatString = "";
 
@@ -787,7 +605,7 @@ namespace YoutubeVideoGrabber
             else
                 formatString = $"{selectedQuality.FormatId}+ba/best";
 
-            string safeTitle = SanitizeFileName(_currentVideoData?.Title ?? "video");
+            string safeTitle = FileHelper.SanitizeFileName(_currentVideoData?.Title ?? "video");
             string defaultFileName = $"{safeTitle}_{selectedQuality.DisplayName}.mp4";
 
             var saveFileDialog = new Microsoft.Win32.SaveFileDialog
@@ -799,8 +617,17 @@ namespace YoutubeVideoGrabber
 
             if (saveFileDialog.ShowDialog() != true) return;
 
-            await DownloadMediaAsync(formatString, saveFileDialog.FileName,
-                VideoProgressBar, VideoProgressText, (Button)sender, extractAudio: false);
+            await ExecuteWithProgressAsync(btn, VideoProgressBar, VideoProgressText, async (progress, token) =>
+            {
+                await _downloadService.DownloadMediaAsync(
+                    url: _currentVideoData!.WebpageUrl,
+                    formatString: formatString,
+                    outputPath: saveFileDialog.FileName,
+                    extractAudio: false,
+                    customOptions: null,
+                    progress: progress,
+                    token: token);
+            });
         }
 
         private async void DownloadAudioButton_Click(object sender, RoutedEventArgs e)
@@ -818,7 +645,7 @@ namespace YoutubeVideoGrabber
             if (selectedTrack != null && !string.IsNullOrEmpty(selectedTrack.LanguageCode))
                 formatString = $"{selectedQuality.FormatId}/bestaudio[language^={selectedTrack.LanguageCode}]/bestaudio";
 
-            string safeTitle = SanitizeFileName(_currentVideoData?.Title ?? "audio");
+            string safeTitle = FileHelper.SanitizeFileName(_currentVideoData?.Title ?? "audio");
             string ext = selectedFormat == "MP3" ? ".mp3" : $".{selectedFormat.ToLower()}";
             string defaultFileName = $"{safeTitle}_{selectedQuality.Bitrate}kbps_{selectedTrack?.LanguageCode ?? "orig"}{ext}";
 
@@ -838,9 +665,17 @@ namespace YoutubeVideoGrabber
                 customOpts.AudioFormat = AudioConversionFormat.Mp3;
             }
 
-            await DownloadMediaAsync(formatString, saveFileDialog.FileName,
-                AudioProgressBar, AudioProgressText, (Button)sender,
-                extractAudio: selectedFormat == "MP3", customOptions: customOpts);
+            await ExecuteWithProgressAsync(btn, AudioProgressBar, AudioProgressText, async (progress, token) =>
+            {
+                await _downloadService.DownloadMediaAsync(
+                    url: _currentVideoData!.WebpageUrl,
+                    formatString: formatString,
+                    outputPath: saveFileDialog.FileName,
+                    extractAudio: selectedFormat == "MP3",
+                    customOptions: customOpts,
+                    progress: progress,
+                    token: token);
+            });
         }
 
         private async void DownloadThumbButton_Click(object sender, RoutedEventArgs e)
@@ -853,7 +688,7 @@ namespace YoutubeVideoGrabber
 
             string selectedFormat = ThumbFormatCombo.SelectedItem as string ?? "JPG";
             string ext = selectedFormat == "PNG" ? ".png" : ".jpg";
-            string safeTitle = SanitizeFileName(_currentVideoData?.Title ?? "thumbnail");
+            string safeTitle = FileHelper.SanitizeFileName(_currentVideoData?.Title ?? "thumbnail");
 
             var saveFileDialog = new Microsoft.Win32.SaveFileDialog
             {
@@ -864,8 +699,15 @@ namespace YoutubeVideoGrabber
 
             if (saveFileDialog.ShowDialog() != true) return;
 
-            await DownloadImageAsync(selectedThumb.Url, saveFileDialog.FileName, selectedFormat,
-                ThumbProgressBar, ThumbProgressText, (Button)sender);
+            await ExecuteWithProgressAsync(btn, ThumbProgressBar, ThumbProgressText, async (progress, token) =>
+            {
+                await _downloadService.DownloadImageAsync(
+                    imageUrl: selectedThumb.Url,
+                    outputPath: saveFileDialog.FileName,
+                    format: selectedFormat,
+                    progress: progress,
+                    token: token);
+            });
         }
 
         private async void DownloadTranButton_Click(object sender, RoutedEventArgs e)
@@ -877,7 +719,7 @@ namespace YoutubeVideoGrabber
             if (!(TranLanguageCombo.SelectedItem is AudioTrackOption selectedLang)) return;
 
             string selectedFormat = TranFormatCombo.SelectedItem as string ?? "TXT";
-            string safeTitle = SanitizeFileName(_currentVideoData?.Title ?? "transcript");
+            string safeTitle = FileHelper.SanitizeFileName(_currentVideoData?.Title ?? "transcript");
 
             var saveFileDialog = new Microsoft.Win32.SaveFileDialog
             {
@@ -888,8 +730,18 @@ namespace YoutubeVideoGrabber
 
             if (saveFileDialog.ShowDialog() != true) return;
 
-            await DownloadSubsOrTranscriptAsync(selectedLang.LanguageCode, selectedFormat,
-                saveFileDialog.FileName, TranProgressBar, TranProgressText, (Button)sender, isTranscript: true, selectedLang);
+            await ExecuteWithProgressAsync(btn, TranProgressBar, TranProgressText, async (progress, token) =>
+            {
+                await _downloadService.DownloadSubsOrTranscriptAsync(
+                    url: _currentVideoData!.WebpageUrl,
+                    langCode: selectedLang.LanguageCode,
+                    selectedFormat: selectedFormat,
+                    outputPath: saveFileDialog.FileName,
+                    isTranscript: true,
+                    langDisplayName: selectedLang.DisplayName,
+                    progress: progress,
+                    token: token);
+            });
         }
 
         private async void DownloadSubButton_Click(object sender, RoutedEventArgs e)
@@ -901,7 +753,7 @@ namespace YoutubeVideoGrabber
             if (!(TranLanguageCombo.SelectedItem is AudioTrackOption selectedLang)) return;
 
             string selectedFormat = SubFormatCombo.SelectedItem as string ?? "SRT";
-            string safeTitle = SanitizeFileName(_currentVideoData?.Title ?? "subtitles");
+            string safeTitle = FileHelper.SanitizeFileName(_currentVideoData?.Title ?? "subtitles");
 
             var saveFileDialog = new Microsoft.Win32.SaveFileDialog
             {
@@ -912,8 +764,18 @@ namespace YoutubeVideoGrabber
 
             if (saveFileDialog.ShowDialog() != true) return;
 
-            await DownloadSubsOrTranscriptAsync(selectedLang.LanguageCode, selectedFormat,
-                saveFileDialog.FileName, SubProgressBar, SubProgressText, (Button)sender, isTranscript: false, selectedLang);
+            await ExecuteWithProgressAsync(btn, SubProgressBar, SubProgressText, async (progress, token) =>
+            {
+                await _downloadService.DownloadSubsOrTranscriptAsync(
+                    url: _currentVideoData!.WebpageUrl,
+                    langCode: selectedLang.LanguageCode,
+                    selectedFormat: selectedFormat,
+                    outputPath: saveFileDialog.FileName,
+                    isTranscript: false,
+                    langDisplayName: selectedLang.DisplayName,
+                    progress: progress,
+                    token: token);
+            });
         }
 
         private bool TryCancelDownload(Button btn)
@@ -924,59 +786,6 @@ namespace YoutubeVideoGrabber
                 return true;
             }
             return false;
-        }
-
-        private string ConvertSubtitleToTxt(string content)
-        {
-            var lines = content.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
-            var result = new System.Text.StringBuilder();
-
-            foreach (var line in lines)
-            {
-                string trimmed = line.Trim();
-                if (string.IsNullOrWhiteSpace(trimmed) ||
-                    trimmed.All(char.IsDigit) ||
-                    trimmed.Contains("-->") ||
-                    trimmed.StartsWith("WEBVTT"))
-                {
-                    continue;
-                }
-                result.AppendLine(trimmed);
-            }
-            return result.ToString();
-        }
-
-        private async Task SaveTranscriptAsync(string text, string path, string format)
-        {
-            if (format == "TXT" || format == "MD")
-            {
-                await File.WriteAllTextAsync(path, text);
-            }
-            else if (format == "DOCX")
-            {
-                using (var document = DocX.Create(path))
-                {
-                    document.InsertParagraph(text);
-                    document.Save();
-                }
-            }
-            else if (format == "PDF")
-            {
-                QuestPDF.Settings.UseSystemFonts = true;
-
-                QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
-
-                Document.Create(container =>
-                {
-                    container.Page(page =>
-                    {
-                        page.Margin(50);
-                        page.Content().Text(text)
-                            .FontFamily("Segoe UI")
-                            .FontSize(12);
-                    });
-                }).GeneratePdf(path);
-            }
         }
 
         private async Task ExecuteWithProgressAsync(
@@ -1050,130 +859,6 @@ namespace YoutubeVideoGrabber
                     try { if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true); } catch { }
                 }
             }
-        }
-
-        private async Task DownloadMediaAsync(string formatString, string outputPath,
-     ProgressBar pBar, TextBlock pText, Button btn, bool extractAudio, OptionSet? customOptions = null)
-        {
-            string tempDir = Path.Combine(Path.GetTempPath(), "YourCrab_" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(tempDir);
-
-            await ExecuteWithProgressAsync(btn, pBar, pText, async (progress, token) =>
-            {
-                OptionSet opts = customOptions ?? new OptionSet
-                {
-                    Format = formatString,
-                    JsRuntimes = "deno",
-                    ExtractAudio = extractAudio,
-                    AudioFormat = extractAudio ? AudioConversionFormat.Mp3 : AudioConversionFormat.Best,
-                    MergeOutputFormat = DownloadMergeFormat.Mp4
-                };
-                opts.Output = Path.Combine(tempDir, "tempfile.%(ext)s");
-
-                var ytdlProgress = new Progress<DownloadProgress>(p =>
-                {
-                    if (p.Progress >= 0) progress.Report(p.Progress * 100);
-                });
-
-                var res = await _ytdl.RunVideoDownload(_currentVideoData!.WebpageUrl,
-                    overrideOptions: opts, progress: ytdlProgress, ct: token);
-
-                if (!res.Success)
-                    throw new Exception(string.Join("\n", res.ErrorOutput ?? Array.Empty<string>()));
-
-                string targetExt = Path.GetExtension(outputPath);
-                string downloadedFile = Path.Combine(tempDir, "tempfile" + targetExt);
-
-                if (File.Exists(downloadedFile))
-                {
-                    File.Move(downloadedFile, outputPath, true);
-                }
-                else
-                {
-                    var files = Directory.GetFiles(tempDir, "*" + targetExt);
-                    if (files.Length > 0) File.Move(files[0], outputPath, true);
-                    else throw new Exception("Скачанный файл не найден во временной папке.");
-                }
-            }, tempDir);
-        }
-
-        private async Task DownloadImageAsync(string imageUrl, string outputPath, string format,
-     ProgressBar pBar, TextBlock pText, Button btn)
-        {
-            await ExecuteWithProgressAsync(btn, pBar, pText, async (progress, token) =>
-            {
-                using var client = new HttpClient();
-                byte[] imageBytes = await client.GetByteArrayAsync(imageUrl, token);
-
-                if (format == "PNG")
-                {
-                    using var ms = new MemoryStream(imageBytes);
-                    var bmp = new BitmapImage();
-                    bmp.BeginInit();
-                    bmp.CacheOption = BitmapCacheOption.OnLoad;
-                    bmp.StreamSource = ms;
-                    bmp.EndInit();
-
-                    var encoder = new PngBitmapEncoder();
-                    encoder.Frames.Add(BitmapFrame.Create(bmp));
-                    using var fs = File.Create(outputPath);
-                    encoder.Save(fs);
-                }
-                else
-                {
-                    await File.WriteAllBytesAsync(outputPath, imageBytes, token);
-                }
-            });
-        }
-
-        private async Task DownloadSubsOrTranscriptAsync(string langCode, string selectedFormat,
-    string outputPath, ProgressBar pBar, TextBlock pText, Button btn, bool isTranscript, AudioTrackOption selectedLang)
-        {
-            string tempDir = Path.Combine(Path.GetTempPath(), "YourCrab_" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(tempDir);
-
-            await ExecuteWithProgressAsync(btn, pBar, pText, async (progress, token) =>
-            {
-                var opts = new OptionSet
-                {
-                    SkipDownload = true,
-                    WriteSubs = true,
-                    WriteAutoSubs = true,
-                    Output = Path.Combine(tempDir, "%(id)s.%(ext)s")
-                };
-                if (!isTranscript) opts.ConvertSubs = selectedFormat.ToLower();
-                opts.AddCustomOption("--sub-langs", langCode);
-
-                var res = await _ytdl.RunVideoDownload(_currentVideoData!.WebpageUrl, overrideOptions: opts, ct: token);
-
-                var ext = isTranscript ? "" : selectedFormat.ToLower();
-                var files = Directory.GetFiles(tempDir).Where(f => isTranscript ? (f.EndsWith(".srt") || f.EndsWith(".vtt")) : f.EndsWith("." + ext));
-                var subtitleFile = files.FirstOrDefault();
-
-                if (subtitleFile == null)
-                    throw new Exception("Файл субтитров не создан. Возможно, для этого видео нет выбранного языка.");
-
-                string content = await File.ReadAllTextAsync(subtitleFile, token);
-
-                if (isTranscript)
-                {
-                    string cleanText = ConvertSubtitleToTxt(content);
-                    string finalText = $"Язык транскрипции: {selectedLang.DisplayName} ({langCode})\n\n" + cleanText;
-                    await SaveTranscriptAsync(finalText, outputPath, selectedFormat);
-                }
-                else
-                {
-                    string header = $"[Language: {selectedLang.DisplayName} ({langCode})]\n\n";
-                    await File.WriteAllTextAsync(outputPath, header + content, System.Text.Encoding.UTF8);
-                }
-            }, tempDir);
-        }
-
-        private string SanitizeFileName(string name)
-        {
-            if (string.IsNullOrWhiteSpace(name)) return "video";
-            var invalid = Path.GetInvalidFileNameChars();
-            return string.Concat(name.Where(c => !invalid.Contains(c))).Trim();
         }
 
         private void SearchBorder_PreviewMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
@@ -1336,7 +1021,6 @@ namespace YoutubeVideoGrabber
         private void LogoButton_Click(object sender, RoutedEventArgs e)
         {
             _currentVideoData = null;
-            _currentErrorMessage = "";
 
             UrlTextBox.Text = "";
 

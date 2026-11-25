@@ -12,6 +12,8 @@
         Closing="Window_Closing">
 
     <Window.Resources>
+        
+        <!--STYLES-->
         <Style TargetType="ComboBoxItem">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
@@ -22,17 +24,14 @@
                     <ControlTemplate TargetType="ComboBoxItem">
                         <Border x:Name="Bd" Background="{TemplateBinding Background}" 
                         Padding="{TemplateBinding Padding}" CornerRadius="4" Margin="2,0">
-                            <!-- Передаем цвет текста внутрь -->
                             <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}"/>
                         </Border>
 
                         <ControlTemplate.Triggers>
-                            <!-- Подсветка при наведении мыши -->
                             <Trigger Property="IsHighlighted" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ButtonHover}"/>
                             </Trigger>
 
-                            <!-- Подсветка выбранного элемента -->
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentColor}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
@@ -43,11 +42,7 @@
             </Setter>
         </Style>
 
-        <!-- ========================================== -->
-        <!-- СТИЛЬ ДЛЯ САМОГО COMBOBOX                  -->
-        <!-- ========================================== -->
         <Style TargetType="ComboBox">
-            <!-- Динамические цвета для закрытого поля -->
             <Setter Property="Background" Value="{DynamicResource ElementBackground}"/>
             <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ElementBorder}"/>
@@ -61,12 +56,10 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="ComboBox">
                         <Grid>
-                            <!-- Основная кнопка ComboBox -->
                             <ToggleButton x:Name="ToggleButton" Focusable="False" ClickMode="Press"
                               IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
                                 <ToggleButton.Template>
                                     <ControlTemplate TargetType="ToggleButton">
-                                        <!-- Берем фон и обводку у самого ComboBox -->
                                         <Border Background="{Binding Background, RelativeSource={RelativeSource AncestorType=ComboBox}}" 
                                         BorderBrush="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=ComboBox}}" 
                                         BorderThickness="2">
@@ -76,7 +69,6 @@
                                                     <ColumnDefinition Width="25"/>
                                                 </Grid.ColumnDefinitions>
 
-                                                <!-- Кастомная стрелочка (берет цвет из IconColor) -->
                                                 <Path Grid.Column="1" Data="M 0 0 L 5 5 L 10 0 Z" 
                                               Fill="{DynamicResource IconColor}" 
                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -86,19 +78,16 @@
                                 </ToggleButton.Template>
                             </ToggleButton>
 
-                            <!-- Текст выбранного элемента -->
                             <ContentPresenter x:Name="ContentSite" IsHitTestVisible="False" 
                                       Content="{TemplateBinding SelectionBoxItem}" 
                                       ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" 
                                       TextElement.Foreground="{TemplateBinding Foreground}"
                                       Margin="10,0,25,0" VerticalAlignment="Center" HorizontalAlignment="Left"/>
 
-                            <!-- Выпадающий список -->
                             <Popup x:Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" 
                            AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
                                 <Grid MaxHeight="{TemplateBinding MaxDropDownHeight}" MinWidth="{Binding ActualWidth, ElementName=ToggleButton}">
 
-                                    <!-- Фон списка и его обводка -->
                                     <Border Background="{DynamicResource ElementBackground}" 
                                     BorderBrush="{DynamicResource ElementBorder}" 
                                     BorderThickness="2" Margin="0,4,0,0" CornerRadius="4">
@@ -115,7 +104,6 @@
             </Setter>
         </Style>
 
-        <!-- 3. Стиль для кнопок скачивания (оставляем как был) -->
         <Style TargetType="Button">
             <Setter Property="Background" Value="#2D2D30"/>
             <Setter Property="Foreground" Value="White"/>
@@ -143,14 +131,10 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ProgressBar">
-                        <!-- Viewbox автоматически масштабирует всё внутри под размеры ProgressBar -->
                         <Viewbox Stretch="Uniform">
                             <Grid Width="100" Height="100">
-                                <!-- 1. Фоновое кольцо -->
-                                <!-- StrokeThickness="12" задает толщину кольца -->
                                 <Ellipse Stroke="#3E3E42" StrokeThickness="26" Width="88" Height="88" Fill="Transparent" />
 
-                                <!-- 2. Кольцо прогресса (будет рисоваться в C#) -->
                                 <Path x:Name="ProgressPath" 
                               Stroke="#34E5FF" 
                               StrokeThickness="26" 
@@ -305,6 +289,8 @@
             </Style.Triggers>
         </Style>
 
+        
+        <!--DRAWINGS-->
         <DrawingImage x:Key="CrabNormal">
             <DrawingImage.Drawing>
                 <DrawingGroup ClipGeometry="M0,0 V32 H32 V0 H0 Z">
@@ -369,7 +355,6 @@
             </DrawingImage.Drawing>
         </DrawingImage>
 
-        <!-- 2. Графика для состояния загрузки (Спиннер) -->
         <DrawingImage x:Key="LoadingIcon">
             <DrawingImage.Drawing>
                 <DrawingGroup ClipGeometry="M0,0 V32 H32 V0 H0 Z">
@@ -663,7 +648,7 @@
 
     </Window.Resources>
 
-    <!-- Настройка WindowChrome -->
+    <!--WINDOW SETTINGS-->
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome CaptionHeight="40" 
                             ResizeBorderThickness="5" 
@@ -672,8 +657,9 @@
                             UseAeroCaptionButtons="False"/>
     </shell:WindowChrome.WindowChrome>
 
-
     <Grid>
+        
+        <!--APP LAYOUT-->
         <Grid.RowDefinitions>
             <RowDefinition Height="40"/>
             <RowDefinition Height="Auto"/>
@@ -681,6 +667,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
+        <!--WINDOW FRAME-->
         <Grid Grid.Row="0" Background="#313131" MouseDown="TitleBar_MouseDown">
 
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="15,0,0,0">
@@ -713,20 +700,15 @@
             </StackPanel>
         </Grid>
 
-        <!-- ================= HEADER ================= -->
+        <!--HEADER-->
         <Grid Grid.Row="1" Margin="20,10,20,10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" MinWidth="175"/>
-                <!-- 1. Логотип -->
                 <ColumnDefinition/>
-                <!-- 2. Строка поиска (растягивается) -->
                 <ColumnDefinition Width="Auto"/>
-                <!-- 3. Кнопка темы -->
                 <ColumnDefinition Width="Auto"/>
-                <!-- 4. Кнопка языка -->
             </Grid.ColumnDefinitions>
 
-            <!-- 1. ЛОГОТИП -->
             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,30,0" Height="32">
                 <Button x:Name="LogoButton"
                     Background="Transparent" 
@@ -767,7 +749,6 @@
                
             </StackPanel>
 
-            <!-- 2. СТРОКА ПОИСКА -->
             <Border Height="44" CornerRadius="24" Background="{DynamicResource ElementBackground}" BorderBrush="#313131" BorderThickness="1" Margin="160,0,10,0" Grid.ColumnSpan="2">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -775,23 +756,19 @@
                         <ColumnDefinition Width="60"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- Поле ввода -->
                     <TextBox x:Name="UrlTextBox" Grid.Column="0" 
                      Background="Transparent" BorderThickness="0" Foreground="{DynamicResource PrimaryText}"
                      VerticalContentAlignment="Center" Padding="15,0,0,0" FontSize="16" Grid.ColumnSpan="3" Margin="0,0,60,0" TextAlignment="Left" HorizontalContentAlignment="Left"
                              CaretBrush="{DynamicResource PrimaryText}" SelectionBrush="#34E5FF"
                              TextChanged="UrlTextBox_TextChanged" GotFocus="UrlTextBox_GotFocus" LostFocus="UrlTextBox_LostFocus"/>
 
-                    <!-- Плейсхолдер (подсказка) -->
                     <TextBlock x:Name="PlaceholderText" Grid.Column="0"
                        Text="{DynamicResource SearchPlaceholder}" Foreground="Gray" FontSize="16" 
                        VerticalAlignment="Center" Margin="15,0,60,0" IsHitTestVisible="False" Grid.ColumnSpan="3" Visibility="Visible"/>
 
-                    <!-- Кнопка поиска -->
                     <Button Grid.Column="1" Click="GetInfoButton_Click" 
                     IsDefault="True" Background="#313131" BorderThickness="0" Cursor="Hand" Height="44" VerticalAlignment="Center">
                         <Button.Resources>
-                            <!-- Переопределяем шаблон только для этой кнопки -->
                             <Style TargetType="Button">
                                 <Setter Property="Template">
                                     <Setter.Value>
@@ -806,14 +783,12 @@
                             </Style>
                         </Button.Resources>
 
-                        <!-- Вставьте ваш SVG-путь для лупы в Data="" -->
                         <Path Data="M14.5244 0C22.546 0 29.0488 6.5028 29.0488 14.5244C29.0488 17.7868 27.9721 20.797 26.1562 23.2217L31.3926 28.458C32.2026 29.2683 32.2028 30.5824 31.3926 31.3926C30.5824 32.2027 29.2683 32.2025 28.458 31.3926L23.2217 26.1562C20.797 27.9721 17.7868 29.0488 14.5244 29.0488C6.50284 29.0488 0 22.546 0 14.5244C1.08243e-05 6.50283 6.50284 5.72096e-05 14.5244 0ZM14.5244 4.14941C8.79474 4.14947 4.14943 8.79473 4.14941 14.5244C4.14941 20.2541 8.79473 24.8994 14.5244 24.8994C20.2541 24.8994 24.8994 20.2541 24.8994 14.5244C24.8994 8.79469 20.2541 4.14941 14.5244 4.14941Z" 
                       Fill="White" Width="20" Height="20" Stretch="Uniform"/>
                     </Button>
                 </Grid>
             </Border>
 
-            <!-- 3. КНОПКА СМЕНЫ ТЕМЫ -->
             <Button x:Name="ThemeToggleButton" Grid.Column="2" Click="ThemeToggleButton_Click" 
             Width="32" Height="32" Margin="0,0,6,0" Background="Transparent">
                 <Grid>
@@ -831,7 +806,6 @@
                 </Grid>
             </Button>
 
-            <!-- 4. КНОПКА СМЕНЫ ЯЗЫКА -->
             <Button Grid.Column="3" x:Name="LanguageButton" Click="LanguageButton_Click"
             Background="Transparent" BorderThickness="0" 
             Cursor="Hand" ToolTip="Сменить язык" Margin="0">
@@ -839,14 +813,14 @@
             </Button>
         </Grid>
 
-        <!-- ОСНОВНОЙ КОНТЕНТ -->
+        <!--MAIN CONTENT-->
         <Grid Grid.Row="2" Margin="20,10,20,10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="320"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- 1. ПАНЕЛЬ "НАЧАЛЬНОЕ СОСТОЯНИЕ" (Empty State) -->
+            <!--LEFT PANEL-->
             <StackPanel x:Name="LeftPanel" Grid.Column="0" VerticalAlignment="Top">
 
                 <Border x:Name="PreviewBorder" Width="320" Height="180" CornerRadius="15" ClipToBounds="True" Background="#313131" Margin="0,0,0,10">
@@ -859,19 +833,16 @@
                           MouseEnter="CenterIconContainer_MouseEnter" 
                           MouseLeave="CenterIconContainer_MouseLeave">
 
-                            <!-- 1. КОНТЕЙНЕР УЛЫБКИ -->
                             <Grid x:Name="SmileyContainer" Visibility="Visible">
                                 <Image x:Name="SmileyNormal" Source="{StaticResource SmilyYCIcon}" Stretch="Uniform" Opacity="1"/>
                                 <Image x:Name="SmileyHover" Source="{StaticResource SmilyYCHoverIcon}" Stretch="Uniform" Opacity="0"/>
                             </Grid>
 
-                            <!-- 2. КОНТЕЙНЕР ОШИБКИ -->
                             <Grid x:Name="ErrorContainer" Visibility="Collapsed">
                                 <Image x:Name="ErrorNormal" Source="{StaticResource ErrorYCIcon}" Stretch="Uniform" Opacity="1"/>
                                 <Image x:Name="ErrorHover" Source="{StaticResource ErrorYCHoverIcon}" Stretch="Uniform" Opacity="0"/>
                             </Grid>
 
-                            <!-- 3. ИКОНКА ЗАГРУЗКИ (Спиннер) -->
                             <Image x:Name="LoadingIcon" Source="{StaticResource LoadingIcon}" 
                                Width="32" Height="32" 
                                Visibility="Collapsed" 
@@ -885,10 +856,9 @@
                 <TextBlock x:Name="DurationTextBlock" Text="{DynamicResource EmptyDuration}" FontSize="12" Foreground="{DynamicResource SecondaryText}" TextWrapping="Wrap"/>
             </StackPanel>
 
-            <!-- 3. ПРАВАЯ КОЛОНКА (Настройки скачивания) -->
+            <!--RIGHT PANEL-->
             <StackPanel Grid.Column="1" x:Name="RightDownloadPanel" Visibility="Visible">
-                <!-- ... (Строки Видео и Аудио остаются без изменений из прошлого ответа) ... -->
-                <!-- СТРОКА 1: Видео + Аудио -->
+                
                 <Grid x:Name="VideoRow" Visibility="Visible" Margin="0,0,0,6">
                     <Grid Height="30">
                         <Grid.ColumnDefinitions>
@@ -927,7 +897,6 @@
                     </Grid>
                 </Grid>
 
-                <!-- СТРОКА 2: Аудио -->
                 <Grid x:Name="AudioRow" Visibility="Visible" Margin="0,0,0,6">
                     <Grid Height="30">
                         <Grid.ColumnDefinitions>
@@ -965,8 +934,7 @@
                         </StackPanel>
                     </Grid>
                 </Grid>
-
-                <!-- СТРОКА 3: Обложка -->
+                
                 <Grid x:Name="ThumbRow" Visibility="Visible" Margin="0,0,0,6">
                     <Grid Height="30">
                         <Grid.ColumnDefinitions>
@@ -1001,7 +969,6 @@
                     </Grid>
                 </Grid>
 
-                <!-- СТРОКА 4: Транскрипт -->
                 <Grid x:Name="TranRow" Visibility="Visible" Margin="0,0,0,6">
                     <Grid Height="30">
                         <Grid.ColumnDefinitions>
@@ -1037,7 +1004,6 @@
                     </Grid>
                 </Grid>
 
-                <!-- СТРОКА 5: Субтитры -->
                 <Grid x:Name="SubRow" Visibility="Visible" Margin="0,0,0,6">
                     <Grid Height="30">
                         <Grid.ColumnDefinitions>
@@ -1077,15 +1043,12 @@
             </StackPanel>
         </Grid>
 
-        <!-- ФУТЕР -->
+        <!--FOOTER-->
         <Grid Grid.Row="3" Margin="20,10,20,10">
             <TextBlock Text="v1.0" Foreground="{DynamicResource PrimaryText}" FontSize="16" VerticalAlignment="Center"/>
-            <!-- Правая часть футера -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <!-- Текст -->
                 <TextBlock Text="WayVoApps" FontWeight="Bold" Foreground="{DynamicResource PrimaryText}" FontSize="16" Margin="0,0,5,0" VerticalAlignment="Center"/>
 
-                <!-- Кнопка 1: Ссылка (Картинка) -->
                 <Button Click="LinkTelegram_Click" Style="{StaticResource FooterButtonStyle}"
                         Background="Transparent" BorderThickness="0" Cursor="Hand" 
                 Width="20" Height="20" Margin="3,0">
@@ -1094,7 +1057,6 @@
                          Width="20" Height="20" Stretch="Uniform"/>
                 </Button>
 
-                <!-- Кнопка 2: Ссылка (Картинка) -->
                 <Button Click="LinkGitHub_Click" Style="{StaticResource FooterButtonStyle}"
                         Background="Transparent" BorderThickness="0" Cursor="Hand" 
                 Width="20" Height="20" Margin="3,0">
@@ -1103,7 +1065,6 @@
                         Width="20" Height="20" Stretch="Uniform"/>
                 </Button>
 
-                <!-- Кнопка 3: Справка "?" -->
                 <Button Click="HelpButton_Click" Style="{StaticResource FooterButtonStyle}"
                         Background="Transparent" BorderThickness="0" Cursor="Hand"
                         Width="20" Height="20" Margin="3,0">
