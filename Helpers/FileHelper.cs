@@ -46,7 +46,7 @@ namespace YoutubeVideoGrabber.Helpers
                 }
                 else
                 {
-                    string dir = Path.GetDirectoryName(filePath);
+                    string? dir = Path.GetDirectoryName(filePath);
                     if (Directory.Exists(dir))
                         Process.Start("explorer.exe", $"\"{dir}\"");
                 }

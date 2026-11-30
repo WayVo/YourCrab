@@ -1,21 +1,11 @@
-﻿using QuestPDF.Fluent;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
-using System.Linq;
-using System.Net.Http;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
-using Xceed.Words.NET;
-using YoutubeDLSharp;
 using YoutubeDLSharp.Metadata;
 using YoutubeDLSharp.Options;
 using YoutubeVideoGrabber.Helpers;
@@ -28,9 +18,6 @@ namespace YoutubeVideoGrabber
         private readonly DownloadService _downloadService;
         private VideoData? _currentVideoData;
         private string _currentErrorKey = "ErrorDefault";
-
-        private List<QualityOption> _allVideoQualities = new();
-        private List<AudioTrackOption> _allAudioTracks = new();
 
         private readonly Dictionary<Button, CancellationTokenSource> _activeDownloads = new();
 
@@ -111,7 +98,6 @@ namespace YoutubeVideoGrabber
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            // Отменяем все активные загрузки
             foreach (var cts in _activeDownloads.Values)
             {
                 cts.Cancel();
@@ -122,11 +108,9 @@ namespace YoutubeVideoGrabber
         {
             if (e.ChangedButton == MouseButton.Left)
             {
-                // Если окно развернуто на весь экран, при перетаскивании возвращаем ему нормальный вид
                 if (WindowState == WindowState.Maximized)
                 {
                     WindowState = WindowState.Normal;
-                    // Корректируем позицию, чтобы окно не улетало
                     var mousePos = e.GetPosition(this);
                     Left = Left + mousePos.X - (Width / 2);
                     Top = 0;
@@ -161,15 +145,10 @@ namespace YoutubeVideoGrabber
             this.Close();
         }
 
-        
-    // ==========================================
-    // ПОИСК ИНФОРМАЦИИ
-    // ==========================================
     private async void GetInfoButton_Click(object sender, RoutedEventArgs e)
         {
             var url = UrlTextBox.Text.Trim();
 
-            // Проверка на пустоту или плейсхолдер
             if (string.IsNullOrWhiteSpace(url) || url == "https://www.youtube.com")
             {
                 MessageBox.Show(App.LocalizationService.Get("ErrorEmptyUrl"));
@@ -198,32 +177,9 @@ namespace YoutubeVideoGrabber
             }
         }
 
-        // ==========================================
-        // УПРАВЛЕНИЕ СОСТОЯНИЯМИ ИНТЕРФЕЙСА
-        // ==========================================
-
-        private void AnimateBackground(Color targetColor, double durationSeconds = 0.8)
-        {
-            if (PreviewBorder.Background is not SolidColorBrush brush)
-            {
-                brush = new SolidColorBrush(Colors.Transparent);
-                PreviewBorder.Background = brush;
-            }
-
-            ColorAnimation colorAnimation = new ColorAnimation
-            {
-                To = targetColor,
-                Duration = TimeSpan.FromSeconds(durationSeconds),
-                FillBehavior = FillBehavior.HoldEnd,
-                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut }
-            };
-
-            brush.BeginAnimation(SolidColorBrush.ColorProperty, colorAnimation);
-        }
-
         private void ShowEmptyState()
         {
-            AnimateBackground((Color)ColorConverter.ConvertFromString("#313131"));
+            ChangePreviewBackground("PreviewBackground");
             AnimationHelper.StopSpinner(LoadingIcon);
 
             AnimationHelper.ResetOpacity(PreviewImage, 0);
@@ -248,11 +204,7 @@ namespace YoutubeVideoGrabber
 
         private void ShowLoadingState()
         {
-            if (PreviewBorder.Background is SolidColorBrush brush)
-            {
-                Color targetColor = ((SolidColorBrush)Application.Current.FindResource("LoadingBackground")).Color;
-                AnimationHelper.AnimateBackground(brush, targetColor);
-            }
+            ChangePreviewBackground("LoadingBackground");
 
             AnimationHelper.ResetOpacity(PreviewImage, 0);
             PreviewImage.Visibility = Visibility.Collapsed;
@@ -275,11 +227,7 @@ namespace YoutubeVideoGrabber
         {
             _currentErrorKey = errorKey;
 
-            if (PreviewBorder.Background is SolidColorBrush brush)
-            {
-                Color targetColor = ((SolidColorBrush)Application.Current.FindResource("PreviewBackground")).Color;
-                AnimationHelper.AnimateBackground(brush, targetColor);
-            }
+            ChangePreviewBackground("PreviewBackground");
             AnimationHelper.StopSpinner(LoadingIcon);
 
             AnimationHelper.ResetOpacity(PreviewImage, 0);
@@ -304,11 +252,7 @@ namespace YoutubeVideoGrabber
         {
             if (_currentVideoData == null) return;
 
-            if (PreviewBorder.Background is SolidColorBrush brush)
-            {
-                Color targetColor = ((SolidColorBrush)Application.Current.FindResource("PreviewBackground")).Color;
-                AnimationHelper.AnimateBackground(brush, targetColor);
-            }
+            ChangePreviewBackground("PreviewBackground");
             AnimationHelper.StopSpinner(LoadingIcon);
 
             CenterIconContainer.Visibility = Visibility.Collapsed;
@@ -763,6 +707,19 @@ namespace YoutubeVideoGrabber
                     try { if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true); } catch { }
                 }
             }
+        }
+
+        private void ChangePreviewBackground(string resourceKey)
+        {
+            if (PreviewBorder.Background is not SolidColorBrush brush)
+            {
+                brush = new SolidColorBrush(Colors.Transparent);
+                PreviewBorder.Background = brush;
+            }
+
+            Color targetColor = ((SolidColorBrush)Application.Current.FindResource(resourceKey)).Color;
+
+            AnimationHelper.AnimateBackground(brush, targetColor);
         }
 
         private void SearchBorder_PreviewMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)

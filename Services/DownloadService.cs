@@ -29,6 +29,7 @@ namespace YoutubeVideoGrabber.Services
             };
         }
 
+        // VIDEO & AUDIO DOWNLOAD
         public async Task<VideoData> GetVideoDataAsync(string url, CancellationToken token = default)
         {
             var res = await _ytdl.RunVideoDataFetch(url, ct: token);
@@ -89,6 +90,7 @@ namespace YoutubeVideoGrabber.Services
             }
         }
 
+        // IMAGE DOWNLOAD
         public async Task DownloadImageAsync(string imageUrl, string outputPath, string format, IProgress<double> progress, CancellationToken token)
         {
             using var client = new HttpClient();
@@ -116,6 +118,7 @@ namespace YoutubeVideoGrabber.Services
             progress.Report(100);
         }
 
+        // SUBTITLES & TRANSCRIPTION DOWNLOAD
         public async Task DownloadSubsOrTranscriptAsync(string url, string langCode, string selectedFormat,
            string outputPath, bool isTranscript, string langDisplayName, IProgress<double> progress, CancellationToken token)
         {

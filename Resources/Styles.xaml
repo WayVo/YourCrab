@@ -1,5 +1,7 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <!--COMBOBOX STYLE-->
     <Style TargetType="ComboBoxItem">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
@@ -90,6 +92,7 @@
         </Setter>
     </Style>
 
+    <!--BUTTON STYLES-->
     <Style TargetType="Button">
         <Setter Property="Background" Value="#2D2D30"/>
         <Setter Property="Foreground" Value="White"/>
@@ -113,27 +116,6 @@
         </Setter>
     </Style>
 
-    <Style x:Key="CircularProgressBar" TargetType="ProgressBar">
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ProgressBar">
-                    <Viewbox Stretch="Uniform">
-                        <Grid Width="100" Height="100">
-                            <Ellipse Stroke="#3E3E42" StrokeThickness="26" Width="88" Height="88" Fill="Transparent" />
-
-                            <Path x:Name="ProgressPath" 
-                              Stroke="#34E5FF" 
-                              StrokeThickness="26" 
-                              StrokeStartLineCap="Flat" 
-                              StrokeEndLineCap="Flat" 
-                              Fill="Transparent" />
-                        </Grid>
-                    </Viewbox>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
     <Style x:Key="IconButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
@@ -145,8 +127,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid x:Name="RootGrid" 
-                      Background="{TemplateBinding Background}" 
-                      RenderTransformOrigin="0.5,0.5">
+                  Background="{TemplateBinding Background}" 
+                  RenderTransformOrigin="0.5,0.5">
 
                         <Grid.RenderTransform>
                             <ScaleTransform ScaleX="1" ScaleY="1"/>
@@ -179,7 +161,7 @@
                         </VisualStateManager.VisualStateGroups>
 
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" 
-                                      TextElement.Foreground="{TemplateBinding Foreground}"/>
+                                  TextElement.Foreground="{TemplateBinding Foreground}"/>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
@@ -227,7 +209,7 @@
                         </VisualStateManager.VisualStateGroups>
 
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" 
-                                      TextElement.Foreground="{TemplateBinding Foreground}"/>
+                                  TextElement.Foreground="{TemplateBinding Foreground}"/>
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
@@ -290,24 +272,24 @@
                                 <VisualState Name="Normal">
                                     <Storyboard>
                                         <ColorAnimation Storyboard.TargetName="BgBorder" 
-                                                 Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" 
-                                                 To="#2D2D30" Duration="0:0:0.2"/>
+                                             Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" 
+                                             To="#2D2D30" Duration="0:0:0.2"/>
                                     </Storyboard>
                                 </VisualState>
 
                                 <VisualState Name="MouseOver">
                                     <Storyboard>
                                         <ColorAnimation Storyboard.TargetName="BgBorder" 
-                                                 Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" 
-                                                 To="#3E3E42" Duration="0:0:0.2"/>
+                                             Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" 
+                                             To="#3E3E42" Duration="0:0:0.2"/>
                                     </Storyboard>
                                 </VisualState>
 
                                 <VisualState Name="Pressed">
                                     <Storyboard>
                                         <ColorAnimation Storyboard.TargetName="BgBorder" 
-                                                 Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" 
-                                                 To="#555555" Duration="0:0:0.1"/>
+                                             Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" 
+                                             To="#555555" Duration="0:0:0.1"/>
                                     </Storyboard>
                                 </VisualState>
 
@@ -321,6 +303,26 @@
         </Setter>
     </Style>
 
-  
+    <!--PROGRESS BAR STYLE-->
+    <Style x:Key="CircularProgressBar" TargetType="ProgressBar">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Viewbox Stretch="Uniform">
+                        <Grid Width="100" Height="100">
+                            <Ellipse Stroke="#3E3E42" StrokeThickness="26" Width="88" Height="88" Fill="Transparent" />
 
+                            <Path x:Name="ProgressPath" 
+                              Stroke="#34E5FF" 
+                              StrokeThickness="26" 
+                              StrokeStartLineCap="Flat" 
+                              StrokeEndLineCap="Flat" 
+                              Fill="Transparent" />
+                        </Grid>
+                    </Viewbox>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    
 </ResourceDictionary>

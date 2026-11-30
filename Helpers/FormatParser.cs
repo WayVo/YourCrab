@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Dynamic;
 using System.Linq;
 using YoutubeDLSharp.Metadata;
 
@@ -7,9 +8,8 @@ namespace YoutubeVideoGrabber.Helpers
 {
     public static class FormatParser
     {
-        // ==========================================
-        // ВИДЕО
-        // ==========================================
+        
+        // VIDEO
         public static List<string> GetVideoExtensions(VideoData data)
         {
             var uniqueExtensions = data.Formats
@@ -38,9 +38,7 @@ namespace YoutubeVideoGrabber.Helpers
                 .ToList();
         }
 
-        // ==========================================
-        // АУДИО
-        // ==========================================
+        // AUDIO
         public static List<string> GetAudioFormats(VideoData data)
         {
             var audioFormats = new List<string> { "MP3" };
@@ -137,9 +135,7 @@ namespace YoutubeVideoGrabber.Helpers
             return audioOptions;
         }
 
-        // ==========================================
-        // ОБЛОЖКА
-        // ==========================================
+        // THUMBNAIL
         public static List<ThumbnailOption> GetThumbnailOptions(VideoData data)
         {
             if (data.Thumbnails == null) return new List<ThumbnailOption>();
@@ -158,9 +154,7 @@ namespace YoutubeVideoGrabber.Helpers
                 .ToList();
         }
 
-        // ==========================================
-        // СУБТИТРЫ И ТРАНСКРИПЦИЯ
-        // ==========================================
+        // SUBTITLES
         public static List<AudioTrackOption> GetSubtitleLanguages(VideoData data)
         {
             var subtitleLangs = new List<AudioTrackOption>();
