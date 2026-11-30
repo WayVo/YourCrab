@@ -1,4 +1,4 @@
-# YourCrab — Modern YouTube Downloader
+# YourCrab - Modern YouTube Downloader
 
 **YourCrab** is a modern, fast, and user-friendly desktop application for downloading videos, audio, subtitles, and thumbnails from YouTube. Built with C# and WPF.
 
@@ -46,13 +46,28 @@ The project was developed with a strong focus on **clean architecture (Separatio
 *   [.NET 8 SDK](https://dotnet.microsoft.com/download)
 *   Visual Studio 2022 (with the ".NET Desktop Development" workload installed)
 
-### Installation
-1. Clone the repository:
+## Installation
+
+### Ready-to-use
+1. Go to the [**Releases page**](https://github.com/WayVo/YourCrab-VideoDownloader/releases/latest).
+2. Download the latest release.
+3. Extract the archive and run **`YourCrab.exe`**.
+
+### Build from source
+**Requirements:** Windows 10/11, [.NET 8 SDK](https://dotnet.microsoft.com/download), Visual Studio 2022.
+1. Clone the repo and open it in Visual Studio:
    ```bash
-   git clone https://github.com/WayVo/YourCrab-VideoDownloader
+   git clone https://github.com/WayVo/YourCrab-VideoDownloader.git
+2. Download the required tools and place them in the tools/ folder in the project root:
+ * [yt-dlp.exe](https://github.com/yt-dlp/yt-dlp/releases/latest)
+ * [ffmpeg.exe](https://www.gyan.dev/ffmpeg/builds/)
+ * [deno.exe](https://github.com/denoland/deno/releases/latest)
+3. Build and run the project (F5).
+
+---
 
 ## ⚠️ Disclaimer
-This software is created strictly for educational purposes (as a pet project for a portfolio) and for personal use.
+This software is created strictly for educational purposes and for personal use.
 Downloading copyrighted content may violate YouTube's Terms of Service. The author is not responsible for any misuse of this software. Please respect the work of content creators.
 
 If you like this project, please give it a ⭐ star! It is the best motivation for further development.

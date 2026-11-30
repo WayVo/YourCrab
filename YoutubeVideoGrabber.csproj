@@ -7,6 +7,19 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
 	<ApplicationIcon>images/yourcrab_icon.ico</ApplicationIcon>
+	<PublishSingleFile>true</PublishSingleFile>
+	<SelfContained>true</SelfContained>
+	<RuntimeIdentifier>win-x64</RuntimeIdentifier>
+	<AssemblyName>YourCrab</AssemblyName>
+	  <AssemblyTitle>YourCrab</AssemblyTitle>
+	  <Product>YourCrab Downloader</Product>
+	  <Company>WayVo</Company>
+	  <Description>Modern YouTube video, audio, subtitle and transcript downloader</Description>
+	  <Copyright>Copyright © 2026 WayVo</Copyright>
+	  <Version>1.0.0</Version>
+	  <AssemblyVersion>1.0.0</AssemblyVersion>
+	  <FileVersion>1.0.0</FileVersion>
+	<StartupObject></StartupObject>
   </PropertyGroup>
 
   <ItemGroup>
