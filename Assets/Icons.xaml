@@ -1,0 +1,376 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DrawingImage x:Key="CrabNormal">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0,0 V32 H32 V0 H0 Z">
+                <GeometryDrawing Brush="#FFDB504A" Geometry="F1 M32,32z M0,0z M31.2363,12.0361L16.1514,27.1211 1.06641,12.0361 8.5332,4.56934 8.5332,11.8848 11.6572,11.8848 8.45801,15.084 16,22.627 23.543,15.084 20.3438,11.8848 23.4668,11.8848 23.4668,4.2666 31.2363,12.0361z M22.0342,15.084L16,21.1182 9.96582,15.084 16,9.05078 22.0342,15.084z" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <DrawingImage x:Key="CrabOpenEyes">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0,0 V32 H32 V0 H0 Z">
+                <GeometryDrawing Brush="#FFDB504A" Geometry="F1 M32,32z M0,0z M31.2363,12.0361L16.1514,27.1211 1.06641,12.0361 8.5332,4.56934 8.5332,11.8848 11.6572,11.8848 8.45801,15.084 16,22.627 23.543,15.084 20.3438,11.8848 23.4668,11.8848 23.4668,4.2666 31.2363,12.0361z M22.0342,15.084L16,21.1182 9.96582,15.084 16,9.05078 22.0342,15.084z" />
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="F1 M32,32z M0,0z M20,14.333L19,15 20,15.666 20,17 17,15 20,13 20,14.333z" />
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="F1 M32,32z M0,0z M12,14.333L13,15 12,15.666 12,17 15,15 12,13 12,14.333z" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <DrawingImage x:Key="SmilyYCIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0,0 V64 H64 V0 H0 Z">
+                <GeometryDrawing Brush="#FFDB504A">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry RadiusX="5" RadiusY="5" Rect="2,12,60,40" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="F1 M64,64z M0,0z M36,38C36,39.0609 35.5786,40.0783 34.8284,40.8284 34.0783,41.5786 33.0609,42 32,42 30.9391,42 29.9217,41.5786 29.1716,40.8284 28.4214,40.0783 28,39.0609 28,38L32,38 36,38z" />
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry RadiusX="5" RadiusY="5" Rect="16,27,10,10" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry RadiusX="5" RadiusY="5" Rect="38,27,10,10" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <DrawingImage x:Key="SmilyYCHoverIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0,0 V64 H64 V0 H0 Z">
+                <GeometryDrawing Brush="#FFDB504A">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry RadiusX="5" RadiusY="5" Rect="0,10.5,64,42" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="F1 M64,64z M0,0z M37,38C37,39.5913 36.4732,41.1174 35.5355,42.2426 34.5979,43.3679 33.3261,44 32,44 30.6739,44 29.4021,43.3679 28.4645,42.2426 27.5268,41.1174 27,39.5913 27,38L32,38 37,38z" />
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry RadiusX="6" RadiusY="6" Rect="14,25,12,12" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry RadiusX="6" RadiusY="6" Rect="38,25,12,12" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <DrawingImage x:Key="LoadingIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0,0 V32 H32 V0 H0 Z">
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="3.2" RadiusY="3.2" Center="16,5.3333" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Brush>
+                        <SolidColorBrush Color="#FFFFFFFF" Opacity="0.8" />
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="3.2" RadiusY="3.2" Center="26.6667,16" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Brush>
+                        <SolidColorBrush Color="#FFFFFFFF" Opacity="0.4" />
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="3.2" RadiusY="3.2" Center="16,26.6667" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Brush>
+                        <SolidColorBrush Color="#FFFFFFFF" Opacity="0.05" />
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="3.2" RadiusY="3.2" Center="5.3334,16" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Brush>
+                        <SolidColorBrush Color="#FFFFFFFF" Opacity="0.9" />
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="3.2" RadiusY="3.2" Center="23.4667,8.5333" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Brush>
+                        <SolidColorBrush Color="#FFFFFFFF" Opacity="0.6" />
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="3.2" RadiusY="3.2" Center="23.4667,23.4667" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Brush>
+                        <SolidColorBrush Color="#FFFFFFFF" Opacity="0.2" />
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="3.2" RadiusY="3.2" Center="8.5333,23.4667" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <DrawingImage x:Key="ErrorYCIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0,0 V60 H64 V0 H0 Z">
+                <GeometryDrawing Brush="#FF595959">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry RadiusX="5" RadiusY="5" Rect="2,12,60,40" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry RadiusX="4" RadiusY="4" Rect="21,23,8,8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry RadiusX="4" RadiusY="4" Rect="35,23,8,8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <DrawingGroup Transform="0.984807753012208,-0.17364817766693,0.17364817766693,0.984807753012208,-6.39938950525601,3.88444324918179">
+                    <GeometryDrawing Brush="#FFFFFFFF">
+                        <GeometryDrawing.Geometry>
+                            <RectangleGeometry RadiusX="0" RadiusY="0" Rect="19,38.5149,28,3" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <DrawingImage x:Key="ErrorYCHoverIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0,0 V64 H64 V0 H0 Z">
+                <GeometryDrawing Brush="#FF595959">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry RadiusX="5" RadiusY="5" Rect="0,11,64,42" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry RadiusX="2" RadiusY="2" Rect="16,26,12,4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry RadiusX="2" RadiusY="2" Rect="36,26,12,4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry RadiusX="0" RadiusY="0" Rect="14,36,36,3" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <DrawingImage x:Key="videoIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0,0 V32 H32 V0 H0 Z">
+                <GeometryDrawing>
+                    <GeometryDrawing.Brush>
+                        <LinearGradientBrush StartPoint="16,0" EndPoint="16,32" MappingMode="Absolute" SpreadMethod="Pad" Opacity="1">
+                            <GradientStop Color="#FF595959" Offset="0" />
+                            <GradientStop Color="#FF313131" Offset="1" />
+                        </LinearGradientBrush>
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="16" RadiusY="16" Center="16,16" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="F1 M32,32z M0,0z M21.667,8C24.4283,8.00018,26.667,10.2387,26.667,13L26.667,19C26.667,21.7613,24.4283,23.9998,21.667,24L10.333,24C7.57174,23.9998,5.33301,21.7613,5.33301,19L5.33301,13C5.33301,10.2387,7.57173,8.00018,10.333,8L21.667,8z M14,19.4639L20,16 14,12.5361 14,19.4639z" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <DrawingImage x:Key="audioIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0,0 V32 H32 V0 H0 Z">
+                <GeometryDrawing>
+                    <GeometryDrawing.Brush>
+                        <LinearGradientBrush StartPoint="16,0" EndPoint="16,32" MappingMode="Absolute" SpreadMethod="Pad" Opacity="1">
+                            <GradientStop Color="#FF595959" Offset="0" />
+                            <GradientStop Color="#FF313131" Offset="1" />
+                        </LinearGradientBrush>
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="16" RadiusY="16" Center="16,16" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="F1 M32,32z M0,0z M18.667,5.5293C18.6925,6.07239 18.9379,7.64622 20.833,9 22.3493,10.0831 25.167,11.3337 25.167,13.667 25.1669,16.9044 24.167,18.667 24.167,18.667 24.167,18.667 23.833,14.3333 21.833,13 19.848,11.6767 18.6842,11.338 18.667,11.333L18.667,24 18.6602,24.2061C18.5172,26.3194 16.1864,28 13.333,28 10.3876,27.9999 8,26.2091 8,24 8,21.7909 10.3876,20.0001 13.333,20 14.3046,20 15.2155,20.1957 16,20.5361L16,5.33301 18.667,5.33301C18.667,5.33301,18.6611,5.40405,18.667,5.5293z" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <DrawingImage x:Key="tranIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0,0 V32 H32 V0 H0 Z">
+                <GeometryDrawing>
+                    <GeometryDrawing.Brush>
+                        <LinearGradientBrush StartPoint="16,0" EndPoint="16,32" MappingMode="Absolute" SpreadMethod="Pad" Opacity="1">
+                            <GradientStop Color="#FF595959" Offset="0" />
+                            <GradientStop Color="#FF313131" Offset="1" />
+                        </LinearGradientBrush>
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="16" RadiusY="16" Center="16,16" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="F1 M32,32z M0,0z M23.333,6.66699C24.4376,6.66699,25.333,7.56242,25.333,8.66699L25.333,23.333C25.333,24.4376,24.4376,25.333,23.333,25.333L8.66699,25.333C7.56242,25.333,6.66699,24.4376,6.66699,23.333L6.66699,8.66699C6.66699,7.56242,7.56242,6.66699,8.66699,6.66699L23.333,6.66699z M10.333,18C9.78087,18.0002 9.33301,18.4478 9.33301,19 9.33301,19.5522 9.78087,19.9998 10.333,20L16.333,20C16.8853,20 17.333,19.5523 17.333,19 17.333,18.4477 16.8853,18 16.333,18L10.333,18z M20.333,18C19.7809,18.0002 19.333,18.4478 19.333,19 19.333,19.5522 19.7809,19.9998 20.333,20L21.667,20C22.2191,19.9998 22.667,19.5522 22.667,19 22.667,18.4478 22.2191,18.0002 21.667,18L20.333,18z M10.333,14C9.78087,14.0002 9.33301,14.4478 9.33301,15 9.33301,15.5522 9.78087,15.9998 10.333,16L21.667,16C22.2191,15.9998 22.667,15.5522 22.667,15 22.667,14.4478 22.2191,14.0002 21.667,14L10.333,14z M10.333,10C9.78087,10.0002 9.33301,10.4478 9.33301,11 9.33301,11.5522 9.78087,11.9998 10.333,12L21.667,12C22.2191,11.9998 22.667,11.5522 22.667,11 22.667,10.4478 22.2191,10.0002 21.667,10L10.333,10z" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <DrawingImage x:Key="thumbIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0,0 V32 H32 V0 H0 Z">
+                <GeometryDrawing>
+                    <GeometryDrawing.Brush>
+                        <LinearGradientBrush StartPoint="16,0" EndPoint="16,32" MappingMode="Absolute" SpreadMethod="Pad" Opacity="1">
+                            <GradientStop Color="#FF595959" Offset="0" />
+                            <GradientStop Color="#FF313131" Offset="1" />
+                        </LinearGradientBrush>
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="16" RadiusY="16" Center="16,16" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="F1 M32,32z M0,0z M25.667,8C26.2191,8.00018,26.667,8.44782,26.667,9L26.667,23C26.667,23.5522,26.2191,23.9998,25.667,24L6.33301,24C5.78087,23.9998,5.33301,23.5522,5.33301,23L5.33301,9C5.33301,8.44782,5.78087,8.00018,6.33301,8L25.667,8z M7.66699,9.33301C7.11482,9.33301,6.66717,9.78087,6.66699,10.333L6.66699,21.667C6.66717,22.2191,7.11482,22.667,7.66699,22.667L24.333,22.667C24.8852,22.667,25.3328,22.2191,25.333,21.667L25.333,10.333C25.3328,9.78087,24.8852,9.33301,24.333,9.33301L7.66699,9.33301z M23.333,16L23.333,21.333 8.66699,21.333 8.66699,18.667 13.333,15.333 15.333,16.667 19.333,13.333 23.333,16z M11,11.333C11.9205,11.333 12.667,12.0795 12.667,13 12.667,13.9205 11.9205,14.667 11,14.667 10.0795,14.667 9.33301,13.9205 9.33301,13 9.33301,12.0795 10.0795,11.333 11,11.333z" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <DrawingImage x:Key="subIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0,0 V32 H32 V0 H0 Z">
+                <GeometryDrawing>
+                    <GeometryDrawing.Brush>
+                        <LinearGradientBrush StartPoint="16,0" EndPoint="16,32" MappingMode="Absolute" SpreadMethod="Pad" Opacity="1">
+                            <GradientStop Color="#FF595959" Offset="0" />
+                            <GradientStop Color="#FF313131" Offset="1" />
+                        </LinearGradientBrush>
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="16" RadiusY="16" Center="16,16" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="F1 M32,32z M0,0z M23.333,6.66699C24.4376,6.66699,25.333,7.56242,25.333,8.66699L25.333,23.333C25.333,24.4376,24.4376,25.333,23.333,25.333L8.66699,25.333C7.56242,25.333,6.66699,24.4376,6.66699,23.333L6.66699,8.66699C6.66699,7.56242,7.56242,6.66699,8.66699,6.66699L23.333,6.66699z M10.667,8.66699C9.56242,8.66699,8.66699,9.56242,8.66699,10.667L8.66699,21.333C8.66699,22.4376,9.56242,23.333,10.667,23.333L21.333,23.333C22.4376,23.333,23.333,22.4376,23.333,21.333L23.333,10.667C23.333,9.56242,22.4376,8.66699,21.333,8.66699L10.667,8.66699z M13.5869,13.083C14.0826,13.083 14.4905,13.1785 14.8184,13.3623 15.1464,13.5463 15.4027,13.7788 15.5947,14.0508L14.5869,14.9385C14.4349,14.7705 14.2903,14.6503 14.1543,14.5703 14.0184,14.4985 13.8347,14.459 13.6191,14.459 13.3151,14.459 13.0662,14.5944 12.8662,14.8584 12.6662,15.1304 12.5625,15.4991 12.5625,15.9551 12.5626,16.4027 12.6506,16.7625 12.8184,17.0264 12.9864,17.2904 13.2351,17.4268 13.5791,17.4268 13.8189,17.4267 14.0188,17.3789 14.1787,17.291 14.3387,17.203 14.4908,17.0584 14.6348,16.8584L15.6904,17.7705C15.4505,18.0904 15.1548,18.3385 14.7949,18.5225 14.4349,18.7065 14.0267,18.8027 13.5547,18.8027 13.0187,18.8027 12.5543,18.691 12.1543,18.459 11.7544,18.235 11.4427,17.9142 11.2188,17.4902 10.9949,17.0744 10.8829,16.5788 10.8828,15.9951 10.8828,15.3951 10.9948,14.8746 11.2188,14.4346 11.4427,14.0026 11.7551,13.6666 12.1631,13.4346 12.571,13.2027 13.0431,13.083 13.5869,13.083z M18.7197,13.083C19.2154,13.083 19.6233,13.1785 19.9512,13.3623 20.2792,13.5463 20.5355,13.7788 20.7275,14.0508L19.7197,14.9385C19.5677,14.7705 19.4231,14.6503 19.2871,14.5703 19.1513,14.4985 18.9675,14.459 18.752,14.459 18.448,14.459 18.199,14.5944 17.999,14.8584 17.799,15.1304 17.6953,15.4991 17.6953,15.9551 17.6954,16.4027 17.7834,16.7625 17.9512,17.0264 18.1192,17.2904 18.3679,17.4268 18.7119,17.4268 18.9517,17.4267 19.1516,17.3789 19.3115,17.291 19.4715,17.203 19.6236,17.0584 19.7676,16.8584L20.8232,17.7705C20.5833,18.0904 20.2876,18.3385 19.9277,18.5225 19.5677,18.7065 19.1595,18.8027 18.6875,18.8027 18.1515,18.8027 17.6871,18.691 17.2871,18.459 16.8872,18.235 16.5755,17.9142 16.3516,17.4902 16.1277,17.0744 16.0157,16.5788 16.0156,15.9951 16.0156,15.3951 16.1276,14.8746 16.3516,14.4346 16.5756,14.0026 16.8879,13.6666 17.2959,13.4346 17.7038,13.2027 18.1759,13.083 18.7197,13.083z" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <DrawingImage x:Key="GrabsterIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0,0 V64 H64 V0 H0 Z">
+                <GeometryDrawing Brush="#FFFFAEE5" Geometry="F1 M64,64z M0,0z M2.13336,37.8667L28.8,48.5333 27.4922,51.6862C27.4922,51.6862 15.4667,50.6667 9.15797,45.7634 2.84926,40.8602 2.13336,37.8667 2.13336,37.8667z" />
+                <GeometryDrawing Brush="#FFBE753A" Geometry="F1 M64,64z M0,0z M10.6667,35.2C10.6667,23.4179,20.2179,13.8667,32,13.8667L32,13.8667C43.7821,13.8667,53.3334,23.4179,53.3334,35.2L53.3334,42.9576C53.3334,50.4552,47.2553,56.5333,39.7576,56.5333L24.2425,56.5333C16.7448,56.5333,10.6667,50.4553,10.6667,42.9576L10.6667,35.2z" />
+                <GeometryDrawing Brush="#FFBE753A" Geometry="F1 M64,64z M0,0z M21.3333,52.2667L29.8666,52.2667 29.8666,58.8C29.8666,59.9046,28.9712,60.8,27.8666,60.8L23.3333,60.8C22.2287,60.8,21.3333,59.9046,21.3333,58.8L21.3333,52.2667z" />
+                <GeometryDrawing Brush="#FFBE753A" Geometry="F1 M64,64z M0,0z M34.1334,52.2667L42.6667,52.2667 42.6667,58.8C42.6667,59.9046,41.7713,60.8,40.6667,60.8L36.1334,60.8C35.0288,60.8,34.1334,59.9046,34.1334,58.8L34.1334,52.2667z" />
+                <GeometryDrawing Brush="#FFBE753A">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="10.1333" RadiusY="10.1333" Center="19.7333,24" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFBE753A">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="10.1333" RadiusY="10.1333" Center="44.2667,24" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFBE753A">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="14.9333" RadiusY="11.7333" Center="32,16" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFBE753A">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="6.4" RadiusY="6.4" Center="21.3333,7.4667" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFBE753A">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="6.4" RadiusY="6.4" Center="42.6667,7.4667" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF000000">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="5.3333" RadiusY="5.3333" Center="25.6,16" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF000000">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="5.3333" RadiusY="5.3333" Center="38.4,16" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="1.6" RadiusY="1.6" Center="36.8,14.4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="1.0667" RadiusY="1.0667" Center="40.5333,18.1333" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="1.6" RadiusY="1.6" Center="24,14.4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="1.0667" RadiusY="1.0667" Center="27.7334,18.1333" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="F1 M64,64z M0,0z M28.8,22.4L35.2,22.4 35.2,25.7333C35.2,26.8379,34.3046,27.7333,33.2,27.7333L30.8,27.7333C29.6954,27.7333,28.8,26.8379,28.8,25.7333L28.8,22.4z" />
+                <GeometryDrawing Brush="#FFFFAEE5">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="4.2667" RadiusY="3.2" Center="32,22.4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <DrawingImage x:Key="CrabImage">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0,0 V32 H32 V0 H0 Z">
+                <GeometryDrawing Brush="#FFDB504A" Geometry="F1 M32,32z M0,0z M31.2363,12.0361L16.1514,27.1211 1.06641,12.0361 8.5332,4.56934 8.5332,11.8848 11.6572,11.8848 8.45801,15.084 16,22.627 23.543,15.084 20.3438,11.8848 23.4668,11.8848 23.4668,4.2666 31.2363,12.0361z M22.0342,15.084L16,21.1182 9.96582,15.084 16,9.05078 22.0342,15.084z" />
+                <GeometryDrawing Brush="#FFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="0.5333" RadiusY="1.0667" Center="17.6,14.0177" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="0.5333" RadiusY="1.0667" Center="14.4,14.0177" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFF" Geometry="F1 M32,32z M0,0z M18.1333,16.151C18.1333,16.7168 17.9085,17.2595 17.5085,17.6595 17.1084,18.0596 16.5658,18.2844 16,18.2844 15.4342,18.2844 14.8916,18.0596 14.4915,17.6595 14.0914,17.2595 13.8666,16.7168 13.8666,16.151L16,16.151 18.1333,16.151z" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <Geometry x:Key="IconMinimize">M 2,8 H 14 V 9 H 2 Z</Geometry>
+    <Geometry x:Key="IconMaximize">M 2.5,2.5 H 13.5 V 13.5 H 2.5 Z</Geometry>
+    <Geometry x:Key="IconRestore">
+        M 2.5,4.5 H 11.5 V 13.5 H 2.5 Z 
+    M 4.5,2.5 H 13.5 V 11.5 H 11.5 V 4.5 H 4.5 Z
+    </Geometry>
+    <Geometry x:Key="IconClose">M14.0205 2.70703L8.7168 8.00977L14.0205 13.3135L13.3135 14.0205L8.00977 8.7168L2.70703 14.0205L2 13.3135L7.30273 8.00977L2 2.70703L2.70703 2L8.00977 7.30273L13.3135 2L14.0205 2.70703Z</Geometry>
+</ResourceDictionary>

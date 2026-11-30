@@ -11,94 +11,10 @@
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
 
     <Window.Resources>
-        <Style x:Key="BackButtonStyle" TargetType="Button">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="BgBorder" Background="#313131" CornerRadius="20">
-
-                            <VisualStateManager.VisualStateGroups>
-                                <VisualStateGroup Name="CommonStates">
-
-                                    <VisualState Name="Normal">
-                                        <Storyboard>
-                                            <ColorAnimation Storyboard.TargetName="BgBorder" 
-                                                        Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" 
-                                                        To="#2D2D30" Duration="0:0:0.2"/>
-                                        </Storyboard>
-                                    </VisualState>
-
-                                    <VisualState Name="MouseOver">
-                                        <Storyboard>
-                                            <ColorAnimation Storyboard.TargetName="BgBorder" 
-                                                        Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" 
-                                                        To="#3E3E42" Duration="0:0:0.2"/>
-                                        </Storyboard>
-                                    </VisualState>
-
-                                    <VisualState Name="Pressed">
-                                        <Storyboard>
-                                            <ColorAnimation Storyboard.TargetName="BgBorder" 
-                                                        Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" 
-                                                        To="#555555" Duration="0:0:0.1"/>
-                                        </Storyboard>
-                                    </VisualState>
-
-                                </VisualStateGroup>
-                            </VisualStateManager.VisualStateGroups>
-
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style TargetType="Button">
-            <Setter Property="Background" Value="#2D2D30"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="10,5"/>
-            <Setter Property="Margin" Value="5,0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="6">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#3E3E42"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+       
 
         <!-- ВАША ИКОНКА КРАБА -->
-        <DrawingImage x:Key="CrabImage">
-            <DrawingImage.Drawing>
-                <DrawingGroup ClipGeometry="M0,0 V32 H32 V0 H0 Z">
-                    <GeometryDrawing Brush="#FFDB504A" Geometry="F1 M32,32z M0,0z M31.2363,12.0361L16.1514,27.1211 1.06641,12.0361 8.5332,4.56934 8.5332,11.8848 11.6572,11.8848 8.45801,15.084 16,22.627 23.543,15.084 20.3438,11.8848 23.4668,11.8848 23.4668,4.2666 31.2363,12.0361z M22.0342,15.084L16,21.1182 9.96582,15.084 16,9.05078 22.0342,15.084z" />
-                    <GeometryDrawing Brush="#FFFFFF">
-                        <GeometryDrawing.Geometry>
-                            <EllipseGeometry RadiusX="0.5333" RadiusY="1.0667" Center="17.6,14.0177" />
-                        </GeometryDrawing.Geometry>
-                    </GeometryDrawing>
-                    <GeometryDrawing Brush="#FFFFFF">
-                        <GeometryDrawing.Geometry>
-                            <EllipseGeometry RadiusX="0.5333" RadiusY="1.0667" Center="14.4,14.0177" />
-                        </GeometryDrawing.Geometry>
-                    </GeometryDrawing>
-                    <GeometryDrawing Brush="#FFFFFF" Geometry="F1 M32,32z M0,0z M18.1333,16.151C18.1333,16.7168 17.9085,17.2595 17.5085,17.6595 17.1084,18.0596 16.5658,18.2844 16,18.2844 15.4342,18.2844 14.8916,18.0596 14.4915,17.6595 14.0914,17.2595 13.8666,16.7168 13.8666,16.151L16,16.151 18.1333,16.151z" />
-                </DrawingGroup>
-            </DrawingImage.Drawing>
-        </DrawingImage>
+        
     </Window.Resources>
 
     <Grid>
