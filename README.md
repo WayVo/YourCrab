@@ -9,10 +9,10 @@
 ---
 
 ## 📸 Screenshots
-*(screenshots)*
+![Download](./screenshots/download.png)
 | Dark Theme | Light Theme |
 | :---: | :---: |
-| ![Dark Theme](<img width="885" height="622" alt="dark_theme" src="https://github.com/user-attachments/assets/b78f8c39-3e5a-4cf7-964f-d435865e2767"/>) | ![Light Theme](LIGHT_THEME_SCREENSHOT) |
+| ![Dark Theme](./screenshots/dark_theme.png) | ![Light Theme](./screenshots/light_theme.png) |
 
 ---
 
