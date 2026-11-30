@@ -2,8 +2,8 @@
 
 public class FormatOption
 {
-    public string FormatId { get; set; } // Расширение (mp4, webm, m4a)
-    public string DisplayName { get; set; }
+    public string FormatId { get; set; } = string.Empty;
+    public string DisplayName { get; set; } = string.Empty;
     public override string ToString() => DisplayName;
 }
 
@@ -14,7 +14,7 @@ public class QualityOption
     public int Height { get; set; }
     public string Extension { get; set; } = string.Empty;
     public int? Bitrate { get; set; }
-    public override string ToString() => DisplayName; // Показываем DisplayName в ComboBox
+    public override string ToString() => DisplayName;
 }
 
 public class AudioTrackOption
