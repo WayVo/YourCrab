@@ -69,6 +69,18 @@ The project was developed with a strong focus on **clean architecture (Separatio
 
 ---
 
+## 🗺️ Roadmap
+
+Here are the planned features and improvements for future releases:
+- [ ] **Cross-Platform Support:** Port the application to Linux and macOS.
+- [ ] **Web Version:** Develop a web-based interface using Blazor WebAssembly or ASP.NET Core.
+- [ ] **Multi-Site Support:** Add support for other platforms (TikTok, Reels, VK, X, SoundCloud) powered by `yt-dlp`.
+- [ ] **"One-Click" Archive:** Download all available media (video, audio, subtitles, thumbnail) at once and save it as a single ZIP archive.
+- [ ] **Playlist Downloading:** Ability to download entire playlists.
+- [ ] **Expanded Localization:** Add more interface languages.
+
+---
+
 ## ⚠️ Disclaimer
 This software is created strictly for educational purposes for personal use.
 Downloading copyrighted content may violate YouTube's Terms of Service. The author is not responsible for any misuse of this software. Please respect the work of content creators.
