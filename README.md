@@ -49,14 +49,14 @@ The project was developed with a strong focus on **clean architecture (Separatio
 *   [.NET 8 SDK](https://dotnet.microsoft.com/download)
 *   Visual Studio 2022 (with the ".NET Desktop Development" workload installed)
 
-## Installation
+### Installation
 
-### Ready-to-use
+#### Ready-to-use
 1. Go to the [**Releases page**](https://github.com/WayVo/YourCrab-VideoDownloader/releases/latest).
 2. Download the latest release.
 3. Extract the archive and run **`YourCrab.exe`**.
 
-### Build from source
+#### Build from source
 **Requirements:** Windows 10/11, [.NET 8 SDK](https://dotnet.microsoft.com/download), Visual Studio 2022.
 1. Clone the repo and open it in Visual Studio:
    ```bash
