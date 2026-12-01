@@ -9,10 +9,13 @@
 ---
 
 ## 📸 Screenshots
-![Download](./screenshots/download.png)
+<img width="964" height="690" alt="yourcrab_demo" src="https://github.com/user-attachments/assets/a0169c9f-f6cf-4c1f-9395-c5b70ed9a4b7" />
+
+
 | Dark Theme | Light Theme |
 | :---: | :---: |
-| ![Dark Theme](./screenshots/dark_theme.png) | ![Light Theme](./screenshots/light_theme.png) |
+| <img width="893" height="630" alt="dark_theme" src="https://github.com/user-attachments/assets/43c6cf94-247f-4b75-9785-72ba69480750" /> | <img width="893" height="630" alt="light_theme" src="https://github.com/user-attachments/assets/4ac2b776-5043-49db-b214-97bbc17c2247" />
+ |
 
 ---
 
