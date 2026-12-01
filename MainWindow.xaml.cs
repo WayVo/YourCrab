@@ -287,14 +287,12 @@ namespace YoutubeVideoGrabber
 
         private void ResetDownloadUI()
         {
-            // 1. ОТМЕНЯЕМ ВСЕ АКТИВНЫЕ ЗАГРУЗКИ
             foreach (var cts in _activeDownloads.Values)
             {
                 cts.Cancel();
             }
-            _activeDownloads.Clear(); // Очищаем словарь
+            _activeDownloads.Clear();
 
-            // 2. ОЧИЩАЕМ ВСЕ COMBOBOX'Ы
             VideoFormatCombo.ItemsSource = null;
             VideoQualityCombo.ItemsSource = null;
             VideoAudioTrackCombo.ItemsSource = null;
@@ -328,9 +326,6 @@ namespace YoutubeVideoGrabber
             }
         }
 
-        // ==========================================
-        // ЛОГИКА КОМБОБОКСОВ (КАСКАДИРОВАНИЕ)
-        // ==========================================
         private void PopulateFormats()
         {
             if (_currentVideoData == null) return;
@@ -405,7 +400,7 @@ namespace YoutubeVideoGrabber
             if (origIndex >= 0)
                 VideoAudioTrackCombo.SelectedIndex = origIndex;
             else if (audioTracks.Count > 1)
-                VideoAudioTrackCombo.SelectedIndex = 1; // Первая дорожка после "Без звука"
+                VideoAudioTrackCombo.SelectedIndex = 1;
             else
                 VideoAudioTrackCombo.SelectedIndex = 0;
         }
@@ -433,9 +428,6 @@ namespace YoutubeVideoGrabber
                 AudioTrackCombo.SelectedIndex = 0;
         }
 
-        // ==========================================
-        // СКАЧИВАНИЕ ВИДЕО И АУДИО
-        // ==========================================
         private async void DownloadVideoButton_Click(object sender, RoutedEventArgs e)
         {
             var btn = (Button)sender;
@@ -444,14 +436,19 @@ namespace YoutubeVideoGrabber
 
             if (!(VideoQualityCombo.SelectedItem is QualityOption selectedQuality)) return;
             var selectedAudio = VideoAudioTrackCombo.SelectedItem as AudioTrackOption;
-            string formatString = "";
-
+            string formatString;
             if (selectedAudio != null && selectedAudio.IsNoAudio)
+            {
                 formatString = selectedQuality.FormatId;
+            }
             else if (selectedAudio != null && !string.IsNullOrEmpty(selectedAudio.LanguageCode))
-                formatString = $"{selectedQuality.FormatId}+ba[language^={selectedAudio.LanguageCode}]/ba";
+            {
+                formatString = $"{selectedQuality.FormatId}+bestaudio[ext=m4a][language^={selectedAudio.LanguageCode}]/{selectedQuality.FormatId}+bestaudio[language^={selectedAudio.LanguageCode}]/best";
+            }
             else
-                formatString = $"{selectedQuality.FormatId}+ba/best";
+            {
+                formatString = $"{selectedQuality.FormatId}+bestaudio[ext=m4a]/bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best";
+            }
 
             string safeTitle = FileHelper.SanitizeFileName(_currentVideoData?.Title ?? "video");
             string defaultFileName = $"{safeTitle}_{selectedQuality.DisplayName}.mp4";

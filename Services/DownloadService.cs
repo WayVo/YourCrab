@@ -44,7 +44,7 @@ namespace YoutubeVideoGrabber.Services
         }
 
         public async Task DownloadMediaAsync(string url, string formatString, string outputPath,
-            bool extractAudio, OptionSet? customOptions, IProgress<double> progress, CancellationToken token)
+           bool extractAudio, OptionSet? customOptions, IProgress<double> progress, CancellationToken token)
         {
             string tempDir = FileHelper.CreateTempDirectory();
 
@@ -58,6 +58,7 @@ namespace YoutubeVideoGrabber.Services
                     AudioFormat = extractAudio ? AudioConversionFormat.Mp3 : AudioConversionFormat.Best,
                     MergeOutputFormat = DownloadMergeFormat.Mp4
                 };
+
                 opts.Output = Path.Combine(tempDir, "tempfile.%(ext)s");
 
                 var ytdlProgress = new Progress<DownloadProgress>(p =>
@@ -71,17 +72,17 @@ namespace YoutubeVideoGrabber.Services
                     throw new Exception(string.Join("\n", res.ErrorOutput ?? Array.Empty<string>()));
 
                 string targetExt = Path.GetExtension(outputPath);
-                string downloadedFile = Path.Combine(tempDir, "tempfile" + targetExt);
+                string expectedFile = Path.Combine(tempDir, "tempfile" + targetExt);
 
-                if (File.Exists(downloadedFile))
+                if (File.Exists(expectedFile))
                 {
-                    File.Move(downloadedFile, outputPath, true);
+                    File.Move(expectedFile, outputPath, true);
                 }
                 else
                 {
-                    var files = Directory.GetFiles(tempDir, "*" + targetExt);
-                    if (files.Length > 0) File.Move(files[0], outputPath, true);
-                    else throw new Exception("Скачанный файл не найден во временной папке.");
+                    var allFiles = Directory.GetFiles(tempDir).Select(Path.GetFileName).ToList();
+
+                    throw new Exception($"Не удалось склеить видео и аудио. FFmpeg не смог объединить форматы. Содержимое: {string.Join(", ", allFiles)}");
                 }
             }
             finally
@@ -90,8 +91,8 @@ namespace YoutubeVideoGrabber.Services
             }
         }
 
-        // IMAGE DOWNLOAD
-        public async Task DownloadImageAsync(string imageUrl, string outputPath, string format, IProgress<double> progress, CancellationToken token)
+// IMAGE DOWNLOAD
+public async Task DownloadImageAsync(string imageUrl, string outputPath, string format, IProgress<double> progress, CancellationToken token)
         {
             using var client = new HttpClient();
             progress.Report(50);
