@@ -25,13 +25,9 @@
 
 ## ✨ Key Features
 
-*   **Video & Audio Downloading:** Supports MP4/WebM (up to 4K) and extracting audio to MP3/M4A/Opus.
-*   **Thumbnails:** Download video thumbnails in maximum available resolution (JPG/PNG).
-*   **Subtitles & Transcripts:** Download in SRT, VTT, ASS or convert to clean text (TXT, MD, DOCX, PDF).
-*   **Modern UI/UX:**
-    *   Instant switch between **Dark and Light** themes.
-    *   **Multi-language support** (EN / RU) on the fly.
-    *   Smooth animations and custom circular progress bars.
+*   **High-Quality Downloading:** Save videos up to 4K, extract audio (MP3/M4A/Opus), download subtitles (SRT, VTT, TXT, PDF), transcripts (TXT, MD, DOC, PDF) and thumbnails (JPG, PNG).
+*   **Parallel Processing:** Download video, audio, and thumbnails *simultaneously*.
+*   **Modern UI/UX:** Custom frameless window (WindowChrome), smooth animations, Dark/Light themes, and EN/RU localization on the fly.
 
 ---
 
@@ -74,7 +70,7 @@ The project was developed with a strong focus on **clean architecture (Separatio
 ---
 
 ## ⚠️ Disclaimer
-This software is created strictly for educational purposes and for personal use.
+This software is created strictly for educational purposes for personal use.
 Downloading copyrighted content may violate YouTube's Terms of Service. The author is not responsible for any misuse of this software. Please respect the work of content creators.
 
 If you like this project, please give it a ⭐ star! It is the best motivation for further development.
