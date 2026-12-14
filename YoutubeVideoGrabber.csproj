@@ -8,7 +8,7 @@
     <UseWPF>true</UseWPF>
 	<ApplicationIcon>images/yourcrab_icon.ico</ApplicationIcon>
 	<PublishSingleFile>true</PublishSingleFile>
-	<SelfContained>true</SelfContained>
+	<SelfContained>false</SelfContained>
 	<RuntimeIdentifier>win-x64</RuntimeIdentifier>
 	<AssemblyName>YourCrab</AssemblyName>
 	  <AssemblyTitle>YourCrab</AssemblyTitle>
