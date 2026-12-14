@@ -16,11 +16,8 @@ namespace YoutubeVideoGrabber
 {
     public partial class MainWindow : Window
     {
-        private readonly DownloadService _downloadService;
         private VideoData? _currentVideoData;
         private string _currentErrorKey = "ErrorDefault";
-
-        private readonly Dictionary<Button, CancellationTokenSource> _activeDownloads = new();
 
         private int _logoClickCount = 0;
         private bool _isEasterEggActivated = false;
@@ -28,8 +25,6 @@ namespace YoutubeVideoGrabber
         public MainWindow()
         {
             InitializeComponent();
-
-            _downloadService = new DownloadService();
 
             ShowEmptyState();
             App.ThemeService.ThemeChanged += UpdateThemeIcon;
@@ -98,10 +93,7 @@ namespace YoutubeVideoGrabber
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            foreach (var cts in _activeDownloads.Values)
-            {
-                cts.Cancel();
-            }
+            App.DownloadManager.CancelAll();
         }
 
         private void TitleBar_MouseDown(object sender, MouseButtonEventArgs e)
@@ -160,7 +152,7 @@ namespace YoutubeVideoGrabber
                 ResetDownloadUI();
                 ShowLoadingState();
 
-                _currentVideoData = await _downloadService.GetVideoDataAsync(url);
+                _currentVideoData = await App.DownloadManager.GetVideoDataAsync(url);
 
                 ShowLoadedState();
             }
@@ -287,11 +279,7 @@ namespace YoutubeVideoGrabber
 
         private void ResetDownloadUI()
         {
-            foreach (var cts in _activeDownloads.Values)
-            {
-                cts.Cancel();
-            }
-            _activeDownloads.Clear();
+            App.DownloadManager.CancelAll();
 
             VideoFormatCombo.ItemsSource = null;
             VideoQualityCombo.ItemsSource = null;
@@ -464,7 +452,7 @@ namespace YoutubeVideoGrabber
 
             await ExecuteWithProgressAsync(btn, VideoProgressBar, VideoProgressText, async (progress, token) =>
             {
-                await _downloadService.DownloadMediaAsync(
+                await App.DownloadManager.DownloadMediaAsync(
                     url: _currentVideoData!.WebpageUrl,
                     formatString: formatString,
                     outputPath: saveFileDialog.FileName,
@@ -512,7 +500,7 @@ namespace YoutubeVideoGrabber
 
             await ExecuteWithProgressAsync(btn, AudioProgressBar, AudioProgressText, async (progress, token) =>
             {
-                await _downloadService.DownloadMediaAsync(
+                await App.DownloadManager.DownloadMediaAsync(
                     url: _currentVideoData!.WebpageUrl,
                     formatString: formatString,
                     outputPath: saveFileDialog.FileName,
@@ -546,7 +534,7 @@ namespace YoutubeVideoGrabber
 
             await ExecuteWithProgressAsync(btn, ThumbProgressBar, ThumbProgressText, async (progress, token) =>
             {
-                await _downloadService.DownloadImageAsync(
+                await App.DownloadManager.DownloadImageAsync(
                     imageUrl: selectedThumb.Url,
                     outputPath: saveFileDialog.FileName,
                     format: selectedFormat,
@@ -577,7 +565,7 @@ namespace YoutubeVideoGrabber
 
             await ExecuteWithProgressAsync(btn, TranProgressBar, TranProgressText, async (progress, token) =>
             {
-                await _downloadService.DownloadSubsOrTranscriptAsync(
+                await App.DownloadManager.DownloadSubsOrTranscriptAsync(
                     url: _currentVideoData!.WebpageUrl,
                     langCode: selectedLang.LanguageCode,
                     selectedFormat: selectedFormat,
@@ -611,7 +599,7 @@ namespace YoutubeVideoGrabber
 
             await ExecuteWithProgressAsync(btn, SubProgressBar, SubProgressText, async (progress, token) =>
             {
-                await _downloadService.DownloadSubsOrTranscriptAsync(
+                await App.DownloadManager.DownloadSubsOrTranscriptAsync(
                     url: _currentVideoData!.WebpageUrl,
                     langCode: selectedLang.LanguageCode,
                     selectedFormat: selectedFormat,
@@ -623,15 +611,7 @@ namespace YoutubeVideoGrabber
             });
         }
 
-        private bool TryCancelDownload(Button btn)
-        {
-            if (_activeDownloads.TryGetValue(btn, out var existingCts))
-            {
-                existingCts.Cancel();
-                return true;
-            }
-            return false;
-        }
+        private bool TryCancelDownload(Button btn) => App.DownloadManager.TryCancel(btn);
 
         private async Task ExecuteWithProgressAsync(
          Button btn,
@@ -640,14 +620,11 @@ namespace YoutubeVideoGrabber
          Func<IProgress<double>, CancellationToken, Task> downloadLogic,
          string? tempDir = null)
         {
-            if (_activeDownloads.TryGetValue(btn, out var existingCts))
+            if (App.DownloadManager.IsActive(btn))
             {
-                existingCts.Cancel();
+                App.DownloadManager.TryCancel(btn);
                 return;
             }
-
-            var cts = new CancellationTokenSource();
-            _activeDownloads[btn] = cts;
 
             object originalContent = btn.Content;
             Geometry? originalData = (btn.Content as System.Windows.Shapes.Path)?.Data;
@@ -664,15 +641,13 @@ namespace YoutubeVideoGrabber
                 double maxPercent = 0;
                 var progress = new Progress<double>(p =>
                 {
-                    if (cts.IsCancellationRequested) return;
-
                     if (p > maxPercent) maxPercent = p;
                     if (maxPercent > 99) maxPercent = 99;
 
                     AnimationHelper.UpdateCircularProgress(pBar, pText, maxPercent);
                 });
 
-                await downloadLogic(progress, cts.Token);
+                await App.DownloadManager.ExecuteAsync(btn, token => downloadLogic(progress, token));
 
                 AnimationHelper.UpdateCircularProgress(pBar, pText, 100);
                 if (pBar.Template.FindName("ProgressPath", pBar) is System.Windows.Shapes.Path successPath)
@@ -693,9 +668,6 @@ namespace YoutubeVideoGrabber
             }
             finally
             {
-                _activeDownloads.Remove(btn);
-                cts.Dispose();
-
                 if (btn.Content is System.Windows.Shapes.Path pathIconReset)
                     pathIconReset.Data = originalData;
 

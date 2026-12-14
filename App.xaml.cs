@@ -14,7 +14,17 @@ namespace YoutubeVideoGrabber
     /// </summary>
     public partial class App : Application
     {
-        public static ThemeService ThemeService { get; } = new();
-        public static LocalizationService LocalizationService { get; } = new();
+        public static ThemeService ThemeService { get; private set; } = null!;
+        public static LocalizationService LocalizationService { get; private set; } = null!;
+        public static DownloadManager DownloadManager { get; private set; } = null!;
+
+        protected override void OnStartup(StartupEventArgs e)
+        {
+            base.OnStartup(e);
+
+            ThemeService = new ThemeService();
+            LocalizationService = new LocalizationService();
+            DownloadManager = new DownloadManager(new DownloadService());
+        }
     }
 }
