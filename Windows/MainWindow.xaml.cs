@@ -691,7 +691,7 @@ namespace YoutubeVideoGrabber
             AnimationHelper.AnimateBackground(brush, targetColor);
         }
 
-        private void SearchBorder_PreviewMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private void SearchBorder_PreviewMouseDown(object sender, MouseButtonEventArgs e)
         {
             if (!(e.OriginalSource is Button || (e.OriginalSource is System.Windows.Shapes.Path path && path.Parent is Button)))
             {
