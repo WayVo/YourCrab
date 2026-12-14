@@ -19,20 +19,20 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-        <!--HEADER-->
-        <Grid Grid.Row="0" Margin="20,15,20,10">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
+            <!--HEADER-->
+            <Grid Grid.Row="0" Margin="20,15,20,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                <Path Data="M31.2363 12.0361L16.1514 27.1211L1.06641 12.0361L8.5332 4.56934V11.8848H11.6572L8.45801 15.084L16 22.627L23.543 15.084L20.3438 11.8848H23.4668V4.2666L31.2363 12.0361ZM22.0342 15.084L16 21.1182L9.96582 15.084L16 9.05078L22.0342 15.084Z"
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Path Data="M31.2363 12.0361L16.1514 27.1211L1.06641 12.0361L8.5332 4.56934V11.8848H11.6572L8.45801 15.084L16 22.627L23.543 15.084L20.3438 11.8848H23.4668V4.2666L31.2363 12.0361ZM22.0342 15.084L16 21.1182L9.96582 15.084L16 9.05078L22.0342 15.084Z"
                       Fill="#DB504A" Width="32" Height="32" Stretch="Uniform" Margin="0,0,10,0"/>
-                <TextBlock Text="YourCrab" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource PrimaryText}" VerticalAlignment="Center"/>
-            </StackPanel>
+                    <TextBlock Text="YourCrab" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource PrimaryText}" VerticalAlignment="Center"/>
+                </StackPanel>
 
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="ThemeToggleButton" Click="ThemeToggleButton_Click" BorderThickness="0" Background="Transparent"
                         Width="32" Height="32" Margin="5,0" ToolTip="Сменить тему">
                         <Grid>
@@ -49,17 +49,17 @@
                         </Grid>
                     </Button>
                     <Button Background="Transparent" BorderThickness="0" Width="32" Height="32" Margin="5,0" Click="LanguageButton_Click" Cursor="Hand">
-                    <TextBlock Text = "{DynamicResource LangCode}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource PrimaryText}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                </Button>
-            </StackPanel>
-        </Grid>
+                        <TextBlock Text = "{DynamicResource LangCode}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource PrimaryText}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
 
-        <!--MAIN CONTENT-->
-        <ScrollViewer Grid.Row="1" Margin="25,0,25,0" VerticalScrollBarVisibility="Auto">
+            <!--MAIN CONTENT-->
+            <ScrollViewer Grid.Row="1" Margin="25,0,25,0" VerticalScrollBarVisibility="Auto">
                 <StackPanel>
                     <TextBlock Text="{DynamicResource HelpH1}" FontSize="16" FontWeight="Bold" Margin="0,0,0,2"/>
                     <TextBlock Text="{DynamicResource HelpT1}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryText}" Margin="0,0,0,15" LineHeight="20"/>
-                    
+
                     <TextBlock Text="{DynamicResource HelpH2}" FontSize="16" FontWeight="Bold" Margin="0,0,0,2"/>
                     <TextBlock Text="{DynamicResource HelpT2}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryText}" FontSize="12" Margin="0,0,0,15" LineHeight="20"/>
 
@@ -69,10 +69,10 @@
                     <TextBlock Text="{DynamicResource HelpH4}" FontSize="16" FontWeight="Bold" Margin="0,0,0,2"/>
                     <TextBlock Text="{DynamicResource HelpT4}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SecondaryText}" Margin="0,0,0,15" LineHeight="22"/>
                 </StackPanel>
-        </ScrollViewer>
+            </ScrollViewer>
 
-        <!--FOOTER-->
-        <Grid Grid.Row="2" Margin="0,0,20,20">
+            <!--FOOTER-->
+            <Grid Grid.Row="2" Margin="0,0,20,20">
                 <Button Content="{DynamicResource HelpBackBtn}" 
                     HorizontalAlignment="Right" 
                     VerticalAlignment="Bottom"
@@ -84,15 +84,15 @@
                     Cursor="Hand"
                     Style="{StaticResource BackButtonStyle}"
                     Click="CloseButton_Click">
-                <Button.Resources>
-                    <Style TargetType="Border">
-                        <Setter Property="CornerRadius" Value="20"/>
-                    </Style>
-                </Button.Resources>
-            </Button>
+                    <Button.Resources>
+                        <Style TargetType="Border">
+                            <Setter Property="CornerRadius" Value="20"/>
+                        </Style>
+                    </Button.Resources>
+                </Button>
+            </Grid>
         </Grid>
-        </Grid>
-        
+
         <Image Source="{StaticResource CrabImage}"
         Width="280" Height="280"
         HorizontalAlignment="Left" 

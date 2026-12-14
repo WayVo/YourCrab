@@ -9,6 +9,7 @@ using System.Windows.Media.Imaging;
 using YoutubeDLSharp.Metadata;
 using YoutubeDLSharp.Options;
 using YoutubeVideoGrabber.Helpers;
+using YoutubeVideoGrabber.Models;
 using YoutubeVideoGrabber.Services;
 
 namespace YoutubeVideoGrabber
@@ -61,26 +62,25 @@ namespace YoutubeVideoGrabber
 
         public void UpdateLanguageUI()
         {
-            if (CenterIconContainer.Visibility == Visibility.Visible)
+            if (CenterIconContainer.Visibility != Visibility.Visible)
+                return;
+            if (SmileyContainer.Visibility == Visibility.Visible)
             {
-                if (SmileyContainer.Visibility == Visibility.Visible)
-                {
-                    TitleTextBlock.Text = App.LocalizationService.Get("EmptyTitle");
-                    AuthorTextBlock.Text = App.LocalizationService.Get("EmptyAuthor");
-                    DurationTextBlock.Text = App.LocalizationService.Get("EmptyDuration");
-                }
-                else if (LoadingIcon.Visibility == Visibility.Visible)
-                {
-                    TitleTextBlock.Text = App.LocalizationService.Get("LoadingText");
-                    AuthorTextBlock.Text = "...";
-                    DurationTextBlock.Text = "...";
-                }
-                else if (ErrorContainer.Visibility == Visibility.Visible)
-                {
-                    TitleTextBlock.Text = App.LocalizationService.Get("ErrorTitle");
-                    AuthorTextBlock.Text = App.LocalizationService.Get(_currentErrorKey);
-                    DurationTextBlock.Text = "";
-                }
+                TitleTextBlock.Text = App.LocalizationService.Get("EmptyTitle");
+                AuthorTextBlock.Text = App.LocalizationService.Get("EmptyAuthor");
+                DurationTextBlock.Text = App.LocalizationService.Get("EmptyDuration");
+            }
+            else if (LoadingIcon.Visibility == Visibility.Visible)
+            {
+                TitleTextBlock.Text = App.LocalizationService.Get("LoadingText");
+                AuthorTextBlock.Text = "...";
+                DurationTextBlock.Text = "...";
+            }
+            else if (ErrorContainer.Visibility == Visibility.Visible)
+            {
+                TitleTextBlock.Text = App.LocalizationService.Get("ErrorTitle");
+                AuthorTextBlock.Text = App.LocalizationService.Get(_currentErrorKey);
+                DurationTextBlock.Text = "";
             }
         }
 
@@ -115,26 +115,26 @@ namespace YoutubeVideoGrabber
                     Left = Left + mousePos.X - (Width / 2);
                     Top = 0;
                 }
-                this.DragMove();
+                DragMove();
             }
         }
 
         private void MinimizeButton_Click(object sender, RoutedEventArgs e)
         {
-            this.WindowState = WindowState.Minimized;
+            WindowState = WindowState.Minimized;
         }
 
         private void MaximizeButton_Click(object sender, RoutedEventArgs e)
         {
-            if (this.WindowState == WindowState.Maximized)
+            if (WindowState == WindowState.Maximized)
             {
-                this.WindowState = WindowState.Normal;
+                WindowState = WindowState.Normal;
 
                 MaximizeIcon.Data = (Geometry)FindResource("IconMaximize");
             }
             else
             {
-                this.WindowState = WindowState.Maximized;
+                WindowState = WindowState.Maximized;
 
                 MaximizeIcon.Data = (Geometry)FindResource("IconRestore");
             }
@@ -142,7 +142,7 @@ namespace YoutubeVideoGrabber
 
         private void CloseButton_Click(object sender, RoutedEventArgs e)
         {
-            this.Close();
+            Close();
         }
 
     private async void GetInfoButton_Click(object sender, RoutedEventArgs e)
@@ -841,10 +841,6 @@ namespace YoutubeVideoGrabber
             }
         }
 
-        private void Button_Click(object sender, RoutedEventArgs e)
-        {
-
-        }
 
         private void LogoButton_Click(object sender, RoutedEventArgs e)
         {
