@@ -1,5 +1,6 @@
 ﻿using System.Windows;
 using YoutubeVideoGrabber.Services;
+using YoutubeVideoGrabber.Settings;
 
 namespace YoutubeVideoGrabber
 {
@@ -19,8 +20,10 @@ namespace YoutubeVideoGrabber
         {
             base.OnStartup(e);
 
-            ThemeService = new ThemeService();
-            LocalizationService = new LocalizationService();
+            var settings = AppSettings.Load();
+
+            ThemeService = new ThemeService(settings);
+            LocalizationService = new LocalizationService(settings);
             DownloadManager = new DownloadManager(new DownloadService());
             ToolUpdater = new ToolUpdater();
 

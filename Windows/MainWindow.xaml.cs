@@ -26,6 +26,9 @@ namespace YoutubeVideoGrabber
             InitializeComponent();
 
             ShowEmptyState();
+            UpdateLanguageUI();
+            UpdateThemeIcon();
+
             App.ThemeService.ThemeChanged += UpdateThemeIcon;
             App.LocalizationService.LanguageChanged += UpdateLanguageUI;
         }
