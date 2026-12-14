@@ -10,7 +10,6 @@ using YoutubeDLSharp.Metadata;
 using YoutubeDLSharp.Options;
 using YoutubeVideoGrabber.Helpers;
 using YoutubeVideoGrabber.Models;
-using YoutubeVideoGrabber.Services;
 
 namespace YoutubeVideoGrabber
 {
